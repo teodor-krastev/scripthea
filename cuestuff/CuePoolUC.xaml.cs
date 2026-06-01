@@ -69,7 +69,7 @@ namespace scripthea.cuestuff
             {   cuesFolder = rootCuesFolder; 
                 if (opts.composer.WorkCuesFolder != "") Log("Error: cues folder <" + opts.composer.WorkCuesFolder + "> does not exist.\n\n Set to default."); 
             }
-            UpdateCueMapFromDisk();
+            UpdateCueMapFromDisk(); lbHelp.Foreground = opts.composer.HelpBrush();
             extCollUC.Init(ref opts); 
 
             iPickerX.Init(ref _opts); iPickerX.Configure('X', new List<string>(), "Including modifiers", "", "Browse", true).Click += new RoutedEventHandler(Browse_Click);
@@ -516,6 +516,10 @@ namespace scripthea.cuestuff
         private void lBoxBpool_LostFocus(object sender, RoutedEventArgs e)
         {
             grpBpool.BorderBrush = Brushes.Silver;
+        }
+        private void lbHelp_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            Utils.CallTheWeb("https://scripthea.com?pg=ext-collections");
         }
     }
     public class Courier // two ways messenger between (the active pool or image depot) and queryUC

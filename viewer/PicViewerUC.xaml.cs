@@ -36,7 +36,7 @@ namespace scripthea.viewer
             opts = _opts;
             rowBottom.Height = new GridLength(Utils.EnsureRange(opts.viewer.PicViewPromptH, 30, 500));
             colMeta.Width = new GridLength(Utils.EnsureRange(opts.viewer.PicViewMetaW, 3,500));
-            miNeutral_Click(null, null); 
+            miNeutral_Click(null, null); lbHelp.Foreground = opts.composer.HelpBrush();
             actIdx = -1;
         }
         public void Finish()
@@ -310,6 +310,10 @@ namespace scripthea.viewer
         private void image_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ClickCount == 2) zoomControl(0);
+        }
+        private void lbHelp_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            Utils.CallTheWeb("https://scripthea.com?pg=viewer");
         }
     }
 }

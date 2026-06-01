@@ -287,6 +287,13 @@ namespace scripthea.engineAPI
                 chkAutoCloseSession.Foreground = Brushes.Black;
             }
         }
+        private void wndSDOptions_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key.Equals(Key.F1))
+            {
+                Utils.CallTheWeb("https://scripthea.com?pg=sd-api");
+            }           
+        }
     }
 
     public class SDformat

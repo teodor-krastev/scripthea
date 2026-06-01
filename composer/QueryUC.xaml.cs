@@ -51,6 +51,8 @@ namespace scripthea.composer
             opts = _opts; sessionStart = DateTime.Now;
             UpdateFromOptions();
             status = Status.Idle;
+            lbHelpCue.Foreground = opts.composer.HelpBrush();
+            lbHelpModif.Foreground = lbHelpCue.Foreground; lbHelpScan.Foreground = lbHelpCue.Foreground; lbHelpSDparam.Foreground = lbHelpCue.Foreground;
 
             opts.composer.OnSemantic += new Options.SemanticHandler(extCollMng.SemanticActive);
             opts.Log("@_Header=loading cues files (*.cues)");              
@@ -932,5 +934,25 @@ namespace scripthea.composer
 
         }
 
+        private void lbHelp_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            Label al = sender as Label;
+            string activeLabel = (al is null) ? "" : al.Name;
+            string pg = "";
+            switch (activeLabel)
+            {
+                case "lbHelpCue": pg = "cues";                    
+                    break;
+                case "lbHelpModif": pg = "modifiers";
+                    break;
+                case "lbHelpScan": pg = "composer/fashioning.htm";
+                    break;
+                case "lbHelpSDparam": pg = "sd-api";
+                    break;                
+            }
+            if (pg != "") pg = "?pg=" + pg;
+            Utils.CallTheWeb("https://scripthea.com" + pg);
+            e.Handled = true; 
+        }
     }
 }

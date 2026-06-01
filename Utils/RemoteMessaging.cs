@@ -787,7 +787,7 @@ namespace UtilsNS
     }
     #endregion The Time
 
-    #region ImgUtl
+    #region ImgUtl NOT IN USE; for spare parts in ImgUtils 
     public static class ImgUtl
     {
         public static void VisualCompToPng(UIElement element, string filename = "")

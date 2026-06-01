@@ -380,7 +380,6 @@ namespace UtilsNS
             else return false;
             return true;
         }
-
         public static bool SaveBitmapImageToDisk(BitmapImage bitmapImage, string filePath) // in PNG format
         {
             // Create a BitmapEncoder object
@@ -419,7 +418,6 @@ namespace UtilsNS
             }
             return true;
         }
-
         public static MemoryStream BitmapSourceToStream(BitmapSource bitmapSource)
         {
             MemoryStream stream = new MemoryStream();
@@ -443,7 +441,6 @@ namespace UtilsNS
 
             return bitmapImage;
         }
-
         public static BitmapImage MemoryStream2BitmapImage(MemoryStream memoryStream)
         {
             BitmapImage bitmapImage = new BitmapImage();
@@ -455,7 +452,6 @@ namespace UtilsNS
 
             return bitmapImage;
         }
-
         public static BitmapImage ConvertBitmapSourceToBitmapImage(BitmapSource bitmapSource)
         {
             BitmapImage bitmapImage = new BitmapImage();
@@ -513,7 +509,6 @@ namespace UtilsNS
             }
             return File.Exists(imagePath);
         }
-
         public static bool PixelEquals(BitmapSource a, BitmapSource b)
         {
             if (ReferenceEquals(a, b)) return true;
@@ -555,6 +550,71 @@ namespace UtilsNS
             conv.EndInit();
             conv.Freeze();
             return conv;
+        }
+    }
+    public static class PngMetadataHelper
+    {
+        public enum ConventionalNames { Title, Author, Description, Comment, Copyright, CreationTime, Software, Disclaimer, Warning, Source };
+        public static string[] ConventionalNamesArray { get => Enum.GetNames(typeof(ConventionalNames)); }
+        public enum CustomNames { Prompt, Seed, Workflow, ProjectName };
+        public static string[] CustomNamesArray { get => Enum.GetNames(typeof(CustomNames)); }
+        public static void WriteMetadata(string inputPath, string outputPath, Dictionary<string, string> metaDict, bool strictNames = true)
+        {
+            if (strictNames)
+            {
+                foreach (var pair in metaDict)
+                    if (!ConventionalNamesArray.Contains(pair.Key) && !CustomNamesArray.Contains(pair.Key)) return;
+            }
+            BitmapDecoder decoder;
+            using (var stream = File.OpenRead(inputPath))
+            {
+                decoder = new PngBitmapDecoder(
+                    stream,
+                    BitmapCreateOptions.PreservePixelFormat,
+                    BitmapCacheOption.OnLoad);
+            }
+            var frame = decoder.Frames[0];
+            var metadata = frame.Metadata as BitmapMetadata;
+
+            // Clone existing metadata or create new PNG metadata
+            BitmapMetadata newMetadata = metadata != null
+                ? metadata.Clone() as BitmapMetadata
+                : new BitmapMetadata("png");
+            foreach (var pair in metaDict)
+                newMetadata.SetQuery("/tEXt/{str=" + pair.Key + "}", pair.Value);
+
+            var newFrame = BitmapFrame.Create(
+                frame,
+                frame.Thumbnail,
+                newMetadata,
+                frame.ColorContexts);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(newFrame);
+            using (var output = File.Create(outputPath))
+
+                encoder.Save(output);
+
+        }
+        public static Dictionary<string, string> ReadMetadata(string path, Dictionary<string, string> metaDict)
+        {
+            if (!File.Exists(path)) return null;
+            using (var stream = File.OpenRead(path))
+            {
+                var decoder = new PngBitmapDecoder(
+                    stream,
+                    BitmapCreateOptions.PreservePixelFormat,
+                    BitmapCacheOption.OnLoad);
+                var metadata = decoder.Frames[0].Metadata as BitmapMetadata;
+                if (metadata == null)
+                {
+                    Console.WriteLine("No metadata found.");
+                    return null;
+                }
+                Dictionary<string, string> md = new Dictionary<string, string>();
+                foreach (var pair in metaDict)
+                    md.Add(pair.Key, string.Format("{0}", metadata.GetQuery("/tEXt/{str=" + pair.Key + "}")));
+                return md;
+            }
         }
     }
 }

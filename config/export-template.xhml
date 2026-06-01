@@ -6,7 +6,8 @@
 	<meta name="keywords" content="Scripthea, images, text-to-image generator, AI">
 	<meta name="author" content="YOUR NAME">
 	<meta name="copyright" content="This page and all its contents are copyright of YOUR NAME (YEAR). All Rights Reserved.">
-  	<meta name="GENERATOR" content="Scripthea prompt composer">
+  	<meta name="generator" content="Scripthea">
+	<meta name="scripthea-signature" content="scripthea:v1:16b751d4-3d4c-91dc-87b5-93314d413cdc">
     <style>
       table, th, td {
         /*border: 1px solid black;*/

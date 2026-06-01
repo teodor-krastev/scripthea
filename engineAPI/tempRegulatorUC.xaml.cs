@@ -148,7 +148,7 @@ namespace scripthea.engineAPI
         public bool Paused
         {
             get { return _paused; }
-            private set
+            set
             {
                 _paused = value;
                 if (value) { imgPauseOff.Visibility = Visibility.Collapsed; imgPauseOn.Visibility = Visibility.Visible; }

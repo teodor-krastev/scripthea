@@ -4,14 +4,12 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -23,6 +21,7 @@ using scripthea.engineAPI;
 using scripthea.master;
 using scripthea.options;
 using UtilsNS;
+using System.Windows.Controls;
 
 namespace scripthea
 {
@@ -487,123 +486,137 @@ namespace scripthea
             if (oldTab == tiViewer) viewerUC.RefreshDepotFileWithChanges(); // refresh the desc. file
             oldTab = tabControl.SelectedItem as TabItem;
             if (!(e is null)) e.Handled = true;
+        } // tabControl_SelectionChanged
+        protected void Active(string path)
+        {
+            if (focusControl is null) { opts.Log("Error: no focused component"); return; }
+            if (focusControl.ifc is null) { opts.Log("Error: no focused component"); return; }
+            focusControl.ifc.textFolder.Text = path; Utils.DoEvents(); Utils.Sleep(100);
         }
-            protected void Active(string path)
+        private void imgAbout_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (Utils.isNull(aboutWin)) aboutWin = new AboutWin();
+            aboutWin.ShowDialog();
+        }
+        private void gridSplitLeft_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (!Utils.isNull(sender)) opts.layout.LogColWaveSplit = !opts.layout.LogColWaveSplit;
+            if (opts.layout.LogColWaveSplit)
             {
-                if (focusControl is null) { opts.Log("Error: no focused component"); return; }
-                if (focusControl.ifc is null) { opts.Log("Error: no focused component"); return; }
-                focusControl.ifc.textFolder.Text = path; Utils.DoEvents(); Utils.Sleep(100);
+                gridSplitLeft.Visibility = Visibility.Visible;
+                gridSplitLeft2.Visibility = Visibility.Collapsed;
+                tabControl.Margin = new Thickness(17, 0, 0, 0);
             }
-            private void imgAbout_MouseDown(object sender, MouseButtonEventArgs e)
+            else
             {
-                if (Utils.isNull(aboutWin)) aboutWin = new AboutWin();
-                aboutWin.ShowDialog();
+                gridSplitLeft2.Visibility = Visibility.Visible;
+                gridSplitLeft.Visibility = Visibility.Collapsed;
+                tabControl.Margin = new Thickness(7, 0, 0, 0);
             }
-            private void gridSplitLeft_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        }
+        private void MainWindow1_KeyDown(object sender, KeyEventArgs e)
+        {
+            switch (e.Key)
             {
-                if (!Utils.isNull(sender)) opts.layout.LogColWaveSplit = !opts.layout.LogColWaveSplit;
-                if (opts.layout.LogColWaveSplit)
-                {
-                    gridSplitLeft.Visibility = Visibility.Visible;
-                    gridSplitLeft2.Visibility = Visibility.Collapsed;
-                    tabControl.Margin = new Thickness(17, 0, 0, 0);
-                }
-                else
-                {
-                    gridSplitLeft2.Visibility = Visibility.Visible;
-                    gridSplitLeft.Visibility = Visibility.Collapsed;
-                    tabControl.Margin = new Thickness(7, 0, 0, 0);
-                }
+                case Key.Enter:
+                    string fld = "";
+                    if (sender.Equals(queryUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiComposer)) fld = queryUC.tbImageDepot.Text;
+                    if (sender.Equals(viewerUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiViewer)) fld = viewerUC.tbImageDepot.Text;
+                    if (sender.Equals(importUtilUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiUtils)) fld = importUtilUC.tbImageDepot.Text;
+                    if (sender.Equals(exportUtilUC.iPicker.tbImageDepot) && tabControl.SelectedItem.Equals(tiUtils)) fld = exportUtilUC.iPicker.tbImageDepot.Text;
+                    if (SctUtils.checkImageDepot(fld) > 0) dirTreeUC.CatchAFolder(fld);
+                    break;
             }
-            private void MainWindow1_KeyDown(object sender, KeyEventArgs e)
+        }
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            string sPath = dirTreeUC.selectedPath;
+            dirTreeUC.refreshTree(); dirTreeUC.CatchAFolder(sPath);
+        }
+        private void MainWindow1_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key.Equals(Key.F1))
             {
-                switch (e.Key)
+                TabItem ti = tabControl.SelectedItem as TabItem;
+                string activeTab = (ti is null) ? "" : ti.Name;
+                string pg = "";
+                switch (activeTab)
                 {
-                    case Key.Enter:
-                        string fld = "";
-                        if (sender.Equals(queryUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiComposer)) fld = queryUC.tbImageDepot.Text;
-                        if (sender.Equals(viewerUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiViewer)) fld = viewerUC.tbImageDepot.Text;
-                        if (sender.Equals(importUtilUC.tbImageDepot) && tabControl.SelectedItem.Equals(tiUtils)) fld = importUtilUC.tbImageDepot.Text;
-                        if (sender.Equals(exportUtilUC.iPicker.tbImageDepot) && tabControl.SelectedItem.Equals(tiUtils)) fld = exportUtilUC.iPicker.tbImageDepot.Text;
-                        if (SctUtils.checkImageDepot(fld) > 0) dirTreeUC.CatchAFolder(fld);
+                    case "tiComposer": pg = "composer";
+                        if (queryUC.cuePoolUC.tabControl.SelectedIndex == 2) pg = "ext-collections";
+                        if (queryUC.cuePoolUC.tabControl.SelectedIndex == 4) pg = "cues";
+                        break;
+                    case "tiViewer": pg = "viewer";
+                        break;
+                    case "tiDepotMaster": pg = "depot-master";
+                        break;
+                    case "tiUtils": pg = "import-export";
+                        break;
+                    case "tiSMacro": pg = "environment/smacro";
                         break;
                 }
+                if (pg != "") pg = "?pg=" + pg;
+                if (sender.Equals(MainWindow1)) Utils.CallTheWeb("https://scripthea.com" + pg);
+                e.Handled = true; return;
             }
-            private void btnRefresh_Click(object sender, RoutedEventArgs e)
+            if (tabControl.SelectedItem.Equals(tiComposer))
             {
-                string sPath = dirTreeUC.selectedPath;
-                dirTreeUC.refreshTree(); dirTreeUC.CatchAFolder(sPath);
-            }
-            private void MainWindow1_PreviewKeyDown(object sender, KeyEventArgs e)
-            {
-                if (e.Key.Equals(Key.F1))
+                if (e.Key.Equals(Key.Pause) && queryUC.showAPI)
                 {
-                    string pg = "";
-                    switch (tabControl.SelectedIndex)
+                    if (queryUC.API.activeAPI.userControl is SDiffusionUC)
                     {
-                        case 0: pg = "composer";
-                            if (queryUC.cuePoolUC.tabControl.SelectedIndex == 2) pg = "ext-collections";
-                            if (queryUC.cuePoolUC.tabControl.SelectedIndex == 4) pg = "cues";
-                            break;
-                        case 1: pg = "viewer";
-                            break;
-                        case 2: pg = "depot-master";
-                            break;
-                        case 3: pg = "import-export";
-                            break;
-                        case 4: pg = "smacro";
-                            break;
-                    }
-                    if (pg != "") pg = "?pg=" + pg;
-                    if (sender.Equals(MainWindow1)) Utils.CallTheWeb("https://scripthea.com" + pg);
-                    e.Handled = true; return;
-                }
-                if (tabControl.SelectedItem.Equals(tiViewer))
+                        SDiffusionUC sdUC = (queryUC.API.activeAPI.userControl as SDiffusionUC);
+                        if (sdUC != null) sdUC.tempRegulator.Paused = !sdUC.tempRegulator.Paused;
+                    }                         
+                    e.Handled = true;
+                } 
+            }
+            if (tabControl.SelectedItem.Equals(tiViewer))
+            {
+                if (viewerUC is null) return;
+                if (e.Key.Equals(Key.F11)) { viewerUC.animation = true; e.Handled = true; }
+                if (e.Key.Equals(Key.Escape)) { viewerUC.animation = false; e.Handled = true; }
+                if (e.Key.Equals(Key.F5))
                 {
-                    if (viewerUC is null) return;
-                    if (e.Key.Equals(Key.F11)) { viewerUC.animation = true; e.Handled = true; }
-                    if (e.Key.Equals(Key.Escape)) { viewerUC.animation = false; e.Handled = true; }
-                    if (e.Key.Equals(Key.F5))
-                    {
-                        string tbi = viewerUC.tbImageDepot.Text.Trim();
-                        viewerUC.Refresh(true, tbi.Equals("") ? viewerUC.emptyText : tbi); e.Handled = true;                
-                    }
-                }
-                if (tabControl.SelectedItem.Equals(tiDepotMaster))
-                {
-                    if (e.Key.Equals(Key.F5) && depotMaster.activePicker != null) 
-                        { depotMaster.activePicker.Refresh(true, depotMaster.activePicker.tbImageDepot.Text); e.Handled = true; }
+                    string tbi = viewerUC.tbImageDepot.Text.Trim();
+                    viewerUC.Refresh(true, tbi.Equals("") ? viewerUC.emptyText : tbi); e.Handled = true;                
                 }
             }
-            private void btnPreferences_Click(object sender, RoutedEventArgs e)
+            if (tabControl.SelectedItem.Equals(tiDepotMaster))
             {
-                bool scm = opts.composer.ShowCueMeta;
-                preferencesWindow.ShowWindow(tabControl.SelectedIndex, dirTreeUC.history);
-                if (scm != opts.composer.ShowCueMeta) queryUC.cuePoolUC.UpdateShowMeta(opts.composer.ShowCueMeta);
-                if (tabControl.SelectedItem == tiComposer)
-                    if (queryUC.tcModScanPre.SelectedItem == queryUC.tiScanPreview)
-                        if (queryUC.previewUC.fashionUC.fashionMode == preview.FashioningUC.FashionModeTypes.ask_llm) queryUC.previewUC.UpdateLLMVisuals();
-                if (tabControl.SelectedItem == tiStyleCreator) styleCreatorUC.UpdateLLMVisuals();
-                pythonSwitch();
-            }
-            private void tbImageDepot_MouseDown(object sender, MouseButtonEventArgs e)
-            {
-                if (e.ClickCount == 2)
-                {
-                    string[] sa = tbImageDepot.Text.Split('>');
-                    if (sa.Length != 2) return;
-                    dirTreeUC.CatchAFolder(sa[1].Trim());
-                }
-            }
-            private void depotMaster_SizeChanged(object sender, SizeChangedEventArgs e)
-            {
-                colMasterWidth.MaxWidth = gridIDMaster.ActualWidth - 5;
-            }
-            private void gridSplitLeft2_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
-            {
-                if (ExplorerPart > 50 || imgLast.Source is null) return;
-                double rt = imgLast.Source.Height / imgLast.Source.Width;
-                rowLogImage.Height = new GridLength(pnlLog.ActualWidth * rt);
+                if (e.Key.Equals(Key.F5) && depotMaster.activePicker != null) 
+                    { depotMaster.activePicker.Refresh(true, depotMaster.activePicker.tbImageDepot.Text); e.Handled = true; }
             }
         }
-    } 
+        private void btnPreferences_Click(object sender, RoutedEventArgs e)
+        {
+            bool scm = opts.composer.ShowCueMeta;
+            preferencesWindow.ShowWindow(tabControl.SelectedIndex, dirTreeUC.history);
+            if (scm != opts.composer.ShowCueMeta) queryUC.cuePoolUC.UpdateShowMeta(opts.composer.ShowCueMeta);
+            if (tabControl.SelectedItem == tiComposer)
+                if (queryUC.tcModScanPre.SelectedItem == queryUC.tiScanPreview)
+                    if (queryUC.previewUC.fashionUC.fashionMode == preview.FashioningUC.FashionModeTypes.ask_llm) queryUC.previewUC.UpdateLLMVisuals();
+            if (tabControl.SelectedItem == tiStyleCreator) styleCreatorUC.UpdateLLMVisuals();
+            pythonSwitch();
+        }
+        private void tbImageDepot_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                string[] sa = tbImageDepot.Text.Split('>');
+                if (sa.Length != 2) return;
+                dirTreeUC.CatchAFolder(sa[1].Trim());
+            }
+        }
+        private void depotMaster_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            colMasterWidth.MaxWidth = gridIDMaster.ActualWidth - 5;
+        }
+        private void gridSplitLeft2_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+            if (ExplorerPart > 50 || imgLast.Source is null) return;
+            double rt = imgLast.Source.Height / imgLast.Source.Width;
+            rowLogImage.Height = new GridLength(pnlLog.ActualWidth * rt);
+        }
+    }
+} 

@@ -106,6 +106,11 @@ namespace scripthea.options
             [JsonIgnore]
             public string ComfyTemplates { get => Path.Combine(Utils.configPath, "comfy-templates"); }
             public int SessionSpan; // in min
+            public System.Windows.Media.Brush HelpBrush() 
+            { 
+                return new SolidColorBrush(ImgUtils.GetColorFromGradient((double)SessionSpan/10000.0, 
+                    ImgUtils.ToSolidColorBrush("#FF001DFF").Color,ImgUtils.ToSolidColorBrush("#FF929EFB").Color));   
+            }
             public int TotalImageCount;
             public int TotalRatingCount;
             // modifiers

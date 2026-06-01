@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:external="clr-namespace:scripthea.engineAPI" xmlns:visualComps="clr-namespace:scripthea.visualComps"
         x:Name="wndSDOptions" x:Class="scripthea.engineAPI.SDoptionsWindow"
-        Title=" Stable Diffusion options" Height="391.864" Width="450" WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Closing="wndSDOptions_Closing" FontSize="13" Icon="/Scripthea;component/Properties/TripleBarGrey.png" MinWidth="400" MinHeight="370">
+        Title=" Stable Diffusion options" Height="391.864" Width="450" WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Closing="wndSDOptions_Closing" FontSize="13" Icon="/Scripthea;component/Properties/TripleBarGrey.png" MinWidth="400" MinHeight="370" KeyDown="wndSDOptions_KeyDown">
     <Grid Margin="0,0,4.127,0.987">
         <Grid.RowDefinitions>
             <RowDefinition/>

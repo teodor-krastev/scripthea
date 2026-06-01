@@ -37,6 +37,7 @@
                        Cursor="Hand" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
                             </ContentControl>
                         </Button>
+                        <Label x:Name="lbHelp" Content="?" Margin="20,0,0,0" FontFamily="Segoe UI Black" FontSize="16" Cursor="Hand" Foreground="#FF001DFF" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center" MouseDown="lbHelp_MouseDown" Panel.ZIndex="10"></Label>
                     </StackPanel>
                     <local:ExtCollectionsUC x:Name="extCollUC" Grid.Row="1" HorizontalAlignment="Left" Margin="0,5,0,0" Height="255"/>
                     <Grid Grid.Row="3">
