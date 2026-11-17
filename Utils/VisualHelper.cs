@@ -12,11 +12,218 @@ using System.IO;
 using System.ComponentModel;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Windows.Documents;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System.Collections;
+using Newtonsoft.Json.Linq;
+using System.Net;
 
 namespace UtilsNS
-{   
+{
     public static class VisualHelper
     {
+        public static void ShowJson(TextBox textBox, string json, bool append = false)
+        {
+            try
+            {
+                if (append) textBox.Text += JToken.Parse(json).ToString(Formatting.Indented);
+                else textBox.Text = JToken.Parse(json).ToString(Formatting.Indented);
+            }
+            catch
+            {
+                // If it isn't valid JSON, show it as-is
+                textBox.Text = json;
+            }
+        }
+        public static string ShowJson(RichTextBox richTextBox, string json, bool append = false)
+        {
+            string text = JToken.Parse(json)
+                .ToString(Formatting.Indented);
+
+            if (!append) richTextBox.Document.Blocks.Clear();
+            if (richTextBox is null) return text;
+            richTextBox.Document.Blocks.Add(new Paragraph(new Run(text)));
+            return text;
+        }
+        public static void ShowJson(WebBrowser browser, string json, bool append = false) // append does not work here
+        {
+            string formatted = JToken.Parse(json)
+                .ToString(Formatting.Indented);
+
+            string encoded = WebUtility.HtmlEncode(formatted);
+
+            string html = $@"
+<html>
+<head>
+<style>
+    body {{
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        background: white;
+        margin: 10px;
+    }}
+    pre {{
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }}
+</style>
+</head>
+<body>
+<pre>{encoded}</pre>
+</body>
+</html>";
+            browser.NavigateToString(html);
+        }
+
+        public static bool SelectInCombo(string txt, ComboBox comboBox)
+        {
+            comboBox.SelectedIndex = -1;
+            foreach (ComboBoxItem item in comboBox.Items)
+            {
+                if (item.Content?.ToString() == txt)
+                {
+                    comboBox.SelectedItem = item;
+                    return true;
+                }
+            }
+            return false;
+        }
+        public static List<string> GetRichLines(RichTextBox richTextBox)
+        {
+            var lines = new List<string>();
+            var textRange = new TextRange(
+                richTextBox.Document.ContentStart,
+                richTextBox.Document.ContentEnd);
+            using (var reader = new StringReader(textRange.Text))
+            {
+                string line;
+                while ((line = reader.ReadLine()) != null)
+                    lines.Add(line);
+            }
+            return lines;
+        }
+        public static bool SelectText(RichTextBox rtb, string text, StringComparison comparison = StringComparison.OrdinalIgnoreCase)
+        {
+            if (rtb == null || string.IsNullOrEmpty(text))  return false;
+
+            TextPointer pointer = rtb.Document.ContentStart;
+
+            StringBuilder sb = new StringBuilder();
+            List<TextPointer> positions = new List<TextPointer>();
+
+            while (pointer != null && pointer.CompareTo(rtb.Document.ContentEnd) < 0)
+            {
+                TextPointerContext context = pointer.GetPointerContext(LogicalDirection.Forward);
+
+                if (context == TextPointerContext.Text)
+                {
+                    string runText = pointer.GetTextInRun(LogicalDirection.Forward);
+
+                    for (int i = 0; i < runText.Length; i++)
+                    {
+                        positions.Add(pointer.GetPositionAtOffset(i));
+                        sb.Append(runText[i]);
+                    }
+                    pointer = pointer.GetPositionAtOffset(runText.Length);
+                }
+                else
+                {
+                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+                }
+            }
+            int index = sb.ToString().IndexOf(text, comparison);
+            if (index < 0) return false;
+
+            TextPointer start = positions[index];
+            TextPointer end;
+            int endIndex = index + text.Length;
+
+            if (endIndex < positions.Count) end = positions[endIndex];
+            else end = rtb.Document.ContentEnd;
+
+            rtb.Selection.Select(start, end);
+            rtb.Focus();
+            return true;
+        }
+        public static int ColourText(RichTextBox richTextBox, string target, Brush brush, bool matchCase = true)
+        {
+            if (richTextBox == null || string.IsNullOrEmpty(target)) return -1;
+
+            if (!richTextBox.Dispatcher.CheckAccess())
+            {
+                return richTextBox.Dispatcher.Invoke(
+                    new Func<int>(() =>
+                        ColourText(richTextBox, target, brush, matchCase)));
+            }
+
+            StringBuilder text = new StringBuilder();
+            List<TextPointer> characterStarts = new List<TextPointer>();
+            List<TextPointer> characterEnds = new List<TextPointer>();
+
+            TextPointer position = richTextBox.Document.ContentStart;
+            TextPointer documentEnd = richTextBox.Document.ContentEnd;
+
+            while (position != null && position.CompareTo(documentEnd) < 0)
+            {
+                if (position.GetPointerContext(LogicalDirection.Forward) ==
+                    TextPointerContext.Text)
+                {
+                    string runText = position.GetTextInRun(LogicalDirection.Forward);
+
+                    for (int i = 0; i < runText.Length; i++)
+                    {
+                        TextPointer start = position.GetPositionAtOffset(i, LogicalDirection.Forward);
+                        TextPointer end = position.GetPositionAtOffset(i + 1, LogicalDirection.Forward);
+
+                        text.Append(runText[i]);
+                        characterStarts.Add(start);
+                        characterEnds.Add(end);
+                    }
+                }
+                position = position.GetNextContextPosition(
+                    LogicalDirection.Forward);
+            }
+            StringComparison comparison = matchCase
+                ? StringComparison.Ordinal
+                : StringComparison.OrdinalIgnoreCase;
+
+            int count = 0;
+            int searchFrom = 0;
+            while (searchFrom < text.Length)
+            {
+                int index = text.ToString().IndexOf( target, searchFrom, comparison);
+
+                if (index < 0) break;
+
+                int lastCharacter = index + target.Length - 1;
+
+                TextRange range = new TextRange(
+                    characterStarts[index],
+                    characterEnds[lastCharacter]);
+
+                range.ApplyPropertyValue(
+                    TextElement.ForegroundProperty,
+                    brush);
+
+                count++;
+                searchFrom = index + target.Length;
+            }
+            return count;
+        }
+        public static bool TryDeserialize<T>(string text, out T result)
+        {
+            result = default;
+            try
+            {
+                result = JsonConvert.DeserializeObject<T>(text);
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
         public static bool IsUserVisible(this UIElement element)
         {
             if (!element.IsVisible)
@@ -781,7 +988,205 @@ namespace UtilsNS
             _popupTimer.Stop();
             _successPopup.IsOpen = false;
         }
-    }        
+    }     
+
+    public class OrderedDictionary<TKey, TValue> : IDictionary<TKey, TValue>
+    {
+        private readonly Dictionary<TKey, TValue> dictionary;
+        private readonly List<TKey> keys;
+
+        public OrderedDictionary()
+        {
+            dictionary = new Dictionary<TKey, TValue>();
+            keys = new List<TKey>();
+        }
+
+        public OrderedDictionary(IEqualityComparer<TKey> comparer)
+        {
+            dictionary = new Dictionary<TKey, TValue>(comparer);
+            keys = new List<TKey>();
+        }
+
+        public int Count => dictionary.Count;
+
+        public bool IsReadOnly => false;
+
+        public ICollection<TKey> Keys => keys.AsReadOnly();
+
+        public ICollection<TValue> Values
+        {
+            get
+            {
+                List<TValue> values = new List<TValue>(keys.Count);
+
+                foreach (TKey key in keys)
+                    values.Add(dictionary[key]);
+
+                return values.AsReadOnly();
+            }
+        }
+
+        public TValue this[TKey key]
+        {
+            get => dictionary[key];
+
+            set
+            {
+                if (!dictionary.ContainsKey(key))
+                    keys.Add(key);
+
+                dictionary[key] = value;
+            }
+        }
+
+        public TValue this[int index]
+        {
+            get
+            {
+                TKey key = keys[index];
+                return dictionary[key];
+            }
+
+            set
+            {
+                TKey key = keys[index];
+                dictionary[key] = value;
+            }
+        }
+
+        public TKey GetKeyAt(int index)
+        {
+            return keys[index];
+        }
+
+        public KeyValuePair<TKey, TValue> GetAt(int index)
+        {
+            TKey key = keys[index];
+
+            return new KeyValuePair<TKey, TValue>(
+                key,
+                dictionary[key]);
+        }
+
+        public void Add(TKey key, TValue value)
+        {
+            dictionary.Add(key, value);
+            keys.Add(key);
+        }
+
+        public void Add(KeyValuePair<TKey, TValue> item)
+        {
+            Add(item.Key, item.Value);
+        }
+
+        public void Insert(int index, TKey key, TValue value)
+        {
+            if (index < 0 || index > keys.Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            dictionary.Add(key, value);
+
+            try
+            {
+                keys.Insert(index, key);
+            }
+            catch
+            {
+                dictionary.Remove(key);
+                throw;
+            }
+        }
+
+        public bool Remove(TKey key)
+        {
+            if (!dictionary.Remove(key))
+                return false;
+
+            keys.Remove(key);
+
+            return true;
+        }
+
+        public bool Remove(KeyValuePair<TKey, TValue> item)
+        {
+            if (!Contains(item))
+                return false;
+
+            return Remove(item.Key);
+        }
+
+        public void RemoveAt(int index)
+        {
+            TKey key = keys[index];
+
+            keys.RemoveAt(index);
+            dictionary.Remove(key);
+        }
+
+        public bool ContainsKey(TKey key)
+        {
+            return dictionary.ContainsKey(key);
+        }
+
+        public bool TryGetValue(TKey key, out TValue value)
+        {
+            return dictionary.TryGetValue(key, out value);
+        }
+
+        public bool Contains(KeyValuePair<TKey, TValue> item)
+        {
+            if (!dictionary.TryGetValue(item.Key, out TValue value))
+                return false;
+
+            return EqualityComparer<TValue>.Default.Equals(
+                value,
+                item.Value);
+        }
+
+        public int IndexOf(TKey key)
+        {
+            return keys.IndexOf(key);
+        }
+
+        public void Clear()
+        {
+            dictionary.Clear();
+            keys.Clear();
+        }
+
+        public void CopyTo(
+            KeyValuePair<TKey, TValue>[] array,
+            int arrayIndex)
+        {
+            if (array == null)
+                throw new ArgumentNullException(nameof(array));
+
+            if (arrayIndex < 0)
+                throw new ArgumentOutOfRangeException(nameof(arrayIndex));
+
+            if (array.Length - arrayIndex < Count)
+                throw new ArgumentException(
+                    "The destination array is too small.");
+
+            foreach (KeyValuePair<TKey, TValue> item in this)
+                array[arrayIndex++] = item;
+        }
+
+        public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
+        {
+            foreach (TKey key in keys)
+            {
+                yield return new KeyValuePair<TKey, TValue>(
+                    key,
+                    dictionary[key]);
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+    }
 }
 
 

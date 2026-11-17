@@ -268,9 +268,9 @@ namespace scripthea.master
                 if (Directory.Exists(path))
                 {
                     ImageDepot.SD_WebUI sdw = ImageDepot.SD_WebUI.NA; // default
-                    if (opts.composer.API.StartsWith("SD"))
+                    if (opts.engine.API.StartsWith("SD"))
                     {
-                        sdw = (opts.composer.A1111) ? ImageDepot.SD_WebUI.A1111 : ImageDepot.SD_WebUI.ComfyUI;
+                        sdw = (opts.engine.A1111) ? ImageDepot.SD_WebUI.A1111 : ImageDepot.SD_WebUI.ComfyUI;
                     }
                     wid = new ImageDepot(path, SctUtils.DefaultImageGenerator, sdw, IsReadOnly);
                 }

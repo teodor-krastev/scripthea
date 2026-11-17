@@ -9,7 +9,7 @@
         xmlns:style="clr-namespace:scripthea.style"
     x:Name="MainWindow1" x:Class="scripthea.MainWindow"
         mc:Ignorable="d"
-        Title="Scripthea - text-to-image prompt composer" Height="450" Width="1552.967" Loaded="MainWindow1_Loaded" Closing="MainWindow1_Closing" Icon="Properties/penzy4.png" FontSize="13" KeyDown="MainWindow1_KeyDown" PreviewKeyDown="MainWindow1_PreviewKeyDown">
+        Title="Scripthea - text-to-image prompt composer" Height="1000" Width="2000" Loaded="MainWindow1_Loaded" Closing="MainWindow1_Closing" Icon="Properties/penzy4.png" FontSize="13" KeyDown="MainWindow1_KeyDown" PreviewKeyDown="MainWindow1_PreviewKeyDown">
     <Grid Margin="5,7,5,5">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="300" x:Name="pnlLog" MinWidth="100" MaxWidth="1000"/>
@@ -23,7 +23,7 @@
             </Grid.RowDefinitions>
 
             <StackPanel Margin="0,0,0,0" Orientation="Horizontal" HorizontalAlignment="Left">
-                <CheckBox x:Name="chkLog" Content="Log" VerticalAlignment="Center" Margin="8,0,0,0" IsChecked="True" ToolTip="Logging On/Off"/>
+                <CheckBox x:Name="chkLog" Content="Log" VerticalAlignment="Center" Margin="8,0,0,0" IsChecked="True" ToolTip="Logging On/Off" Checked="chkLog_Checked" Unchecked="chkLog_Checked"/>
                 <Button x:Name="btnClear"  Width="30" Margin="8,0,0,0" Click="btnClear_Click" Foreground="#FF9E0202" FontWeight="Bold" FontSize="14" ToolTip="Clear log" Cursor="Hand" Background="{x:Null}" BorderBrush="{x:Null}" Height="30" VerticalAlignment="Center" Style="{StaticResource RoundedSmallButtonStyle}" HorizontalAlignment="Left">
                     <ContentControl>
                         <Image x:Name="imgClear" Source="/Scripthea;component/Properties/clear_48.png" Width="26" Height="26" ToolTip="Clear the log"/>

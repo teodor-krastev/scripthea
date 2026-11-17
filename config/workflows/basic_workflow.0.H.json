@@ -1,0 +1,175 @@
+{
+  "78eda305-6b3a-4463-ae88-912a3fc08d9c": {
+    "prompt": [
+      0,
+      "78eda305-6b3a-4463-ae88-912a3fc08d9c",
+      {
+        "3": {
+          "inputs": {
+            "seed": 875442363423222,
+            "steps": 22,
+            "cfg": 6.63,
+            "sampler_name": "euler_ancestral",
+            "scheduler": "normal",
+            "denoise": 1.0,
+            "model": [
+              "4",
+              0
+            ],
+            "positive": [
+              "6",
+              0
+            ],
+            "negative": [
+              "7",
+              0
+            ],
+            "latent_image": [
+              "5",
+              0
+            ]
+          },
+          "class_type": "KSampler",
+          "_meta": {
+            "title": "KSampler"
+          }
+        },
+        "4": {
+          "inputs": {
+            "ckpt_name": "dreamshaper_5BakedVae.safetensors"
+          },
+          "class_type": "CheckpointLoaderSimple",
+          "_meta": {
+            "title": "Load Checkpoint"
+          }
+        },
+        "5": {
+          "inputs": {
+            "width": 1056,
+            "height": 862,
+            "batch_size": 1
+          },
+          "class_type": "EmptyLatentImage",
+          "_meta": {
+            "title": "Empty Latent Image"
+          }
+        },
+        "6": {
+          "inputs": {
+            "text": "Cobalt blue is my most favourite hue It is the kind of blue that is neither light nor dark, yet at the sweet spot in the middle ; David Hockney ; modern art",
+            "clip": [
+              "4",
+              1
+            ]
+          },
+          "class_type": "CLIPTextEncode",
+          "_meta": {
+            "title": "CLIP Text Encode (Prompt)"
+          }
+        },
+        "7": {
+          "inputs": {
+            "text": "",
+            "clip": [
+              "4",
+              1
+            ]
+          },
+          "class_type": "CLIPTextEncode",
+          "_meta": {
+            "title": "CLIP Text Encode (Prompt)"
+          }
+        },
+        "8": {
+          "inputs": {
+            "samples": [
+              "3",
+              0
+            ],
+            "vae": [
+              "4",
+              2
+            ]
+          },
+          "class_type": "VAEDecode",
+          "_meta": {
+            "title": "VAE Decode"
+          }
+        },
+        "9": {
+          "inputs": {
+            "filename_prefix": "ComfyUI",
+            "images": [
+              "8",
+              0
+            ]
+          },
+          "class_type": "SaveImage",
+          "_meta": {
+            "title": "Save Image"
+          }
+        }
+      },
+      {
+        "client_id": "4847abd6-0529-4231-9300-cc280b251ca2",
+        "create_time": 1794915138621
+      },
+      [
+        "9"
+      ]
+    ],
+    "outputs": {
+      "9": {
+        "images": [
+          {
+            "filename": "ComfyUI_00059_.png",
+            "subfolder": "",
+            "type": "output",
+            "metadata": {
+              "kind": "image",
+              "width": 1056,
+              "height": 856
+            },
+            "id": "b4db5322-28e3-4872-a056-794a905906ac"
+          }
+        ]
+      }
+    },
+    "status": {
+      "status_str": "success",
+      "completed": true,
+      "messages": [
+        [
+          "execution_start",
+          {
+            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
+            "timestamp": 1794915138622
+          }
+        ],
+        [
+          "execution_cached",
+          {
+            "nodes": [],
+            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
+            "timestamp": 1794915138623
+          }
+        ],
+        [
+          "execution_success",
+          {
+            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
+            "timestamp": 1794915148053
+          }
+        ]
+      ]
+    },
+    "meta": {
+      "9": {
+        "node_id": "9",
+        "display_node": "9",
+        "parent_node": null,
+        "real_node_id": "9"
+      }
+    }
+  }
+}

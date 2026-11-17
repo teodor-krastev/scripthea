@@ -22,9 +22,11 @@ using scripthea.master;
 using scripthea.options;
 using scripthea.cuestuff;
 using scripthea.preview;
+using scripthea.SD_params;
 using ExtCollMng;
 using UtilsNS;
 using Path = System.IO.Path;
+using Newtonsoft.Json.Linq;
 
 namespace scripthea.composer
 {
@@ -69,17 +71,13 @@ namespace scripthea.composer
             previewUC.btnScanChecked.Click += new RoutedEventHandler(btnScanPreviewProcs_Click);
             previewUC.btnQuerySelected.Click += new RoutedEventHandler(btnScanPreviewProcs_Click);
 
-            API = new ControlAPI(ref opts); 
-            if (API.interfaceAPIs.ContainsKey("SDiffusion"))             
-                API.interfaceAPIs["SDiffusion"].APIparamsEvent += new APIparamsHandler(OnAPIparams);
-            if (API.interfaceAPIs.ContainsKey("AddonGen"))
-                API.interfaceAPIs["AddonGen"].APIparamsEvent += new APIparamsHandler(OnAPIparams);
-
-            cbActiveAPI_SelectionChanged(null, null);
+            API = new ControlAPI(ref opts, ref sd_params_UC);            
             API.OnQueryComplete += new ControlAPI.APIEventHandler(QueryComplete);
-            sd_params_UC.Init(ref opts);
-            cuePoolUC.OnSDparams += new Utils.LogHandler(sd_params_UC.ImportImageInfo);
-            
+            if (sd_params_UC.opts is null) 
+                sd_params_UC.Init(ref opts, API.activeAPI); // only on creation
+            VisualHelper.SelectInCombo(opts.engine.API,cbActiveAPI);
+            //cuePoolUC.OnSDparams += new Utils.LogHandler(sd_params_UC.ImportImageInfo);
+
             if (opts.general.debug) 
             { 
                 btnTest.Visibility = Visibility.Visible;
@@ -93,7 +91,7 @@ namespace scripthea.composer
             cuePoolUC.btnExtColl.Click += new RoutedEventHandler(btnExtColl_Click);
             /*if (Utils.TheosComputer()) tiExtCollMng.Visibility = Visibility.Visible;
             else */ tiExtCollMng.Visibility = Visibility.Hidden;
-            cuePoolUC.OnExtCollOff += new EventHandler(ExtCollInvisible);
+            cuePoolUC.OnExtCollOff += new EventHandler(ExtCollInvisible);           
         }
         public void Finish()
         {
@@ -104,7 +102,7 @@ namespace scripthea.composer
             if (!Utils.isNull(API))
             {
                API.eCancel = false; API.Close();
-            }
+            }            
             previewUC.Finish();
         }
         public UserControl parrent { get { return this; } }
@@ -142,14 +140,17 @@ namespace scripthea.composer
                 }
                 _status = value; if (opts != null) opts.composer.QueryStatus = value;
             }
-        }          
-        protected Dictionary<string, object> OnAPIparams(bool? showIt)
+        }        
+        protected void OnAPIchange(bool? showIt)
         {
             if (showIt != null)
             {
-                if ((bool)showIt && (API.activeAPIname.Equals("SDiffusion") || API.activeAPIname.Equals("AddonGen"))) tiSD_API.Visibility = Visibility.Visible;
-                else tiSD_API.Visibility = Visibility.Collapsed;           
+                if ((bool)showIt && (API.activeAPIname.Equals("SDiffusion") || API.activeAPIname.Equals("AddonGen"))) tiSDparams.Visibility = Visibility.Visible;
+                else tiSDparams.Visibility = Visibility.Collapsed;           
             }
+        }
+        protected Dictionary<string, object> OnAPIparams()
+        {
             return sd_params_UC.vPrms;
         }
         private bool _showAPI;
@@ -223,9 +224,9 @@ namespace scripthea.composer
                     break;
             }
             SetbtnComposeEnabled(opts.composer.SingleAuto);              
-            chkOneLineCue.IsChecked = opts.composer.OneLineCue;           
-
-            cbActiveAPI.Text = opts.composer.API; 
+            chkOneLineCue.IsChecked = opts.composer.OneLineCue;
+            if (opts.engine.API is null) cbActiveAPI.SelectedIndex = 3;
+            else cbActiveAPI.Text = opts.engine.API; 
             if (Directory.Exists(opts.composer.ImageDepotFolder)) tbImageDepot.Text = opts.composer.ImageDepotFolder;
             else
             {
@@ -248,7 +249,7 @@ namespace scripthea.composer
             SetbtnComposeEnabled(opts.composer.SingleAuto);           
             opts.composer.OneLineCue = chkOneLineCue.IsChecked.Value;           
 
-            opts.composer.API = cbActiveAPI.Text; 
+            opts.engine.API = cbActiveAPI.Text; 
             opts.composer.ImageDepotFolder = tbImageDepot.Text;           
         }
         private void tbImageDepot_TextChanged(object sender, TextChangedEventArgs e)
@@ -353,7 +354,7 @@ namespace scripthea.composer
             else opts.Log("@StartGeneration (single)");
             //if (status.Equals(Status.Scanning) && previewScanning) // move selection
             //    previewUC.active.selectByIndex(scanPromptIdx); //scanPreviewUC.selectByPropmt(prompt);
-            API.Query(prompt, opts.composer.ImageDepotFolder); opts.Log("-=-=-", Brushes.DarkOrange);
+            API.Query(prompt, opts.composer.ImageDepotFolder, OnAPIparams()); opts.Log("-=-=-", Brushes.DarkOrange);
             opts.composer.TotalImageCount++;
         }
         private string lastSingleImage = ""; private List<int> PreviewValidList; private int PreviewValidIndex = -1; 
@@ -528,25 +529,41 @@ namespace scripthea.composer
             UpdateToOptions(sender, e);
             Compose(sender, false);
         }
-        private void cbActiveAPI_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void cbActiveAPI_SelectionChanged(object sender, SelectionChangedEventArgs e) // !!! finish old ... init new
         {
-            if (Utils.isNull(API)) return;
-            ComboBoxItem cbi = (ComboBoxItem)cbActiveAPI.SelectedItem;
-            if (Utils.isNull(cbi)) API.activeAPIname = "Simulation";
-            else
-            {  
-                var visName = (string)cbi.Content; opts.composer.API = visName;
-                if (visName == "SD-A1111/Forge"|| visName == "SD-ComfyUI") visName = "SDiffusion";
-                API.activeAPIname = visName;
+            if (cbActiveAPI.SelectedIndex == -1 || opts is null) return;
+            try
+            {
+                if (opts.engine.InitStage == Options.InitStageSet.idle) opts.engine.InitStage = Options.InitStageSet.reconfig; 
+                string oldItem = e.RemovedItems.Count > 0 ? (e.RemovedItems[0] as ComboBoxItem)?.Content?.ToString() : null; // before the change           
+                if (!(oldItem is null) && !(sd_params_UC.engines is null))
+                {
+                    if (opts.engine.engineType != EngineType.unknown)
+                        sd_params_UC.engines[opts.engine.engineType].Finish(); // save and close last active
+                }
+                if (API is null) return;
+                string newItem = e.AddedItems.Count > 0 ? (e.AddedItems[0] as ComboBoxItem)?.Content?.ToString() : null; // new one
+                if (!(newItem is null))
+                {
+                    if (Utils.isNull(newItem)) API.activeAPIname = "AddonGen"; // fall back
+                    else
+                    {  
+                        opts.engine.API = newItem;
+                        if (newItem.StartsWith("SD-A1111") || newItem.StartsWith("SD-Comfy")) newItem = "SDiffusion";
+                        API.activeAPIname = newItem;
+                    }
+                    showAPI = API.activeAPI.isDocked;
+                    if (showAPI) 
+                    { 
+                        gridAPI.Children.Clear(); gridAPI.Children.Add(API.activeAPI.userControl);
+                    }
+                    API.activeAPI.Init(ref opts, ref sd_params_UC); 
+                    if (opts.engine.InitStage == Options.InitStageSet.reconfig) sd_params_UC.Init(ref opts, API.activeAPI);
+                    if (!Utils.isNull(e)) e.Handled = true;
+                    OnAPIchange(API.activeAPIname.Equals("SDiffusion") || API.activeAPIname.Equals("AddonGen"));
+                }
             }
-            showAPI = API.activeAPI.isDocked;
-            if (showAPI) 
-            { 
-                gridAPI.Children.Clear(); gridAPI.Children.Add(API.activeAPI.userControl);
-                API.activeAPI.Init(ref opts); sd_params_UC.Init(ref opts);
-            }
-            if (!Utils.isNull(e)) e.Handled = true;
-            OnAPIparams(API.activeAPIname.Equals("SDiffusion") || API.activeAPIname.Equals("AddonGen"));
+            finally { if (opts.engine.InitStage == Options.InitStageSet.reconfig) opts.engine.InitStage = Options.InitStageSet.idle; }
         }
         private void imgAPIdialog_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -581,7 +598,7 @@ namespace scripthea.composer
         }
         private void tcQuery_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (Utils.isNull(tcQuery.SelectedItem)) return;
+            if (tcQuery?.SelectedItem is null) { e.Handled = true; return; }
             if (sessionStart != null)
             {
                 TimeSpan ts = DateTime.Now - sessionStart;
@@ -836,16 +853,16 @@ namespace scripthea.composer
             set
             {
                 if (_ExtCollMngVisibility == value) return;
-                tiModifiers.IsEnabled = !value; tiScanPreview.IsEnabled = !value; tiSD_API.IsEnabled = !value;
+                tiModifiers.IsEnabled = !value; tiScanPreview.IsEnabled = !value; tiSDparams.IsEnabled = !value;
                 if (value) 
                 { 
                     tcModScanPre.SelectedItem = tiExtCollMng;
-                    tiModifiers.Visibility = Visibility.Hidden; tiScanPreview.Visibility = Visibility.Hidden; tiSD_API.Visibility = Visibility.Hidden;
+                    tiModifiers.Visibility = Visibility.Hidden; tiScanPreview.Visibility = Visibility.Hidden; tiSDparams.Visibility = Visibility.Hidden;
                 }
                 else 
                 { 
                     tcModScanPre.SelectedItem = tiModifiers;
-                    tiModifiers.Visibility = Visibility.Visible; tiScanPreview.Visibility = Visibility.Visible; tiSD_API.Visibility = Visibility.Visible;
+                    tiModifiers.Visibility = Visibility.Visible; tiScanPreview.Visibility = Visibility.Visible; tiSDparams.Visibility = Visibility.Visible;
                 }
                 Utils.DoEvents(); _ExtCollMngVisibility = value;
             }
@@ -856,13 +873,13 @@ namespace scripthea.composer
             if (cuePoolUC.extCollUC.IsCollectionFolder(cuePoolUC.cuesFolder)) extCollMng.UpdateCollInfo(cuePoolUC.cuesFolder);
             else extCollMng.UpdateCollInfo();
         }
-
         private void tcModScanPre_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             //opts?.Log(ExtCollMngVisibility.ToString()+ " / " + tcModScanPre.SelectedItem.ToString());
+            if (opts is null) return;
+            if (opts.engine.InitStage.Equals(Options.InitStageSet.loading)) return;
             if (tcModScanPre.SelectedItem == tiScanPreview) previewUC.UpdateLLMVisuals();
         }
-
         public List<Tuple<string, string>> HelpList()
         {
             List<Tuple<string, string>> ls = new List<Tuple<string, string>>();
@@ -898,8 +915,22 @@ namespace scripthea.composer
         #endregion
         private void btnTest_Click(object sender, RoutedEventArgs e)
         {
+            
+            /*string dir = @"d:\Scripthea\config\workflows\";
+            List<string> h = Utils.readList(Path.Combine(dir, "H.lst"), true);
+            List<string> m = new List<string>(); List<string> g = new List<string>(); 
+            foreach (string fn in h)
+            {
+                JObject historyOut = JObject.Parse(File.ReadAllText(Path.Combine(dir, fn)));
+                //(string promptId, string filename, long seedOut, string subfolder, bool success) = cUtils.DeconOut(historyOut); //
+                //m.Add(fn); m.Add(promptId); m.Add(filename); m.Add(seedOut.ToString()); m.Add(subfolder); m.Add(success.ToString()); m.Add("==============");
+                (string promptIdG, string filenameG, long seedOutG, string subfolderG, bool successG) = ComfyOutputParser.DeconOut(historyOut); //cUtils
+                g.Add(fn); g.Add(promptIdG); g.Add(filenameG); g.Add(seedOutG.ToString()); g.Add(subfolderG); g.Add(successG.ToString()); g.Add("==============");
+            }
+            //Utils.writeList(Path.Combine(dir, "M.lst"), m); 
+            Utils.writeList(Path.Combine(dir, "G.lst"), g);
             CommonOpenFileDialog dialog = new CommonOpenFileDialog(); //dialog.InitialDirectory = ImgUtils.defaultImageDepot;
-            dialog.Title = "Select an empty folder for the exported image depot";
+            dialog.Title = "Select an image file for the exported image depot";
             dialog.IsFolderPicker = false;
             if (dialog.ShowDialog() != CommonFileDialogResult.Ok) return;
             string md = ""; string ext = "";
@@ -907,18 +938,15 @@ namespace scripthea.composer
             {
                 case ImgUtils.ImageType.Jpg: md = ImgUtils.GetJpgMetadata(dialog.FileName); ext = ".jtx";
                     break;
-                case ImgUtils.ImageType.Png: ImgUtils.GetMetadataStringComfy(dialog.FileName, out md); ext = ".ptx";
+                case ImgUtils.ImageType.Png: ImgUtils.GetMetadataStringComfy(dialog.FileName, out md);  ext = ".ptx";
                     break;
             }
-            File.WriteAllText(Path.ChangeExtension(dialog.FileName, ext), md);
+            var pd = new Dictionary<string, string>();
+            if (ComfyMetadataReader.GetReducedMetadataComfy(dialog.FileName, out pd)) Utils.writeDict(Path.ChangeExtension(dialog.FileName, ext), pd);
+            else opts.Log("Error in metadata");*/
 
-
-            //string md = File.ReadAllText(@"d:/meta1.txt");// ImgUtils.GetJpgMetadataExt(@"d:/ComfyUI_00310_.jpg");
-
-            //ImgUtils.SetJpgMetadata(@"d:/24-11-09_10-18-56.jpg", md); //@"d:/test.jpg"
-            
-            opts.Log(md);
-            /*List<string> files = new List<string>(Directory.GetFiles(tbImageDepot.Text, "*.png"));
+            /*opts.Log(md);
+            List<string> files = new List<string>(Directory.GetFiles(tbImageDepot.Text, "*.png"));
             opts.Log(files.Count.ToString()+" files"); DateTime t0 = DateTime.Now;
             Dictionary<string, string> meta; int ns = 0;
             foreach (string fn in files)
@@ -927,10 +955,8 @@ namespace scripthea.composer
             }
             double t = (DateTime.Now - t0).TotalSeconds;
             opts.Log("time taken = "+t.ToString("G3")+" [sec]  "+ns.ToString()+" files OK");
-            opts.Log("time " + (t / ns).ToString("G3") + " [sec] per file");
-            //CombiIndexes(3, 5);
-           
-            new MiniTimedMessage("===============").ShowDialog();*/
+            opts.Log("time " + (t / ns).ToString("G3") + " [sec] per file");*/
+            //CombiIndexes(3, 5);    new MiniTimedMessage("===============").ShowDialog();
 
         }
 

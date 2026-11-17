@@ -269,7 +269,7 @@ namespace scripthea.cuestuff
             foreach (CueListUC clu in cueLists)
                 clu.Finish();
             UpdatePoolMapFromVisuals();
-            File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap));
+            File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap, Formatting.Indented));
             opts.composer.WorkCuesFolder = cuesFolder;
             extCollUC.Finish();
         }
@@ -366,13 +366,13 @@ namespace scripthea.cuestuff
         }
         private void btnLoad_Click(object sender, RoutedEventArgs e)
         {
-            UpdatePoolMapFromVisuals(); File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap));
+            UpdatePoolMapFromVisuals(); File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap, Formatting.Indented));
             if (sender != null && e != null) updateFromCuesFolder(cuesFolderPathByName(Convert.ToString(((ComboBoxItem)cbCuesFolders.SelectedItem).Content)));
             cbCuesFolders_SelectionChanged(null, null); workCuesIndex();
         }
         protected void ReopenCuesFolder() // after the the cues folder content has been changed
         {
-            UpdatePoolMapFromVisuals(); File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap));
+            UpdatePoolMapFromVisuals(); File.WriteAllText(mapFile, JsonConvert.SerializeObject(poolMap, Formatting.Indented));
             if (Directory.Exists(cuesFolder)) updateFromCuesFolder(cuesFolder, true);
             else Log("Error[187]: <" + cuesFolder + "> folder not found.");
         }

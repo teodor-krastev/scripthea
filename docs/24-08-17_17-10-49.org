@@ -1,0 +1,11 @@
+positive=Upon the bus ride that new day, the clouds blossomed pink as if in visual empathy with the poppy red paint below.; Jacek Yerka ; minimalism ; simplicity ; Mark Chagall; Wes Anderson
+negative=
+width=1086
+height=792
+seed=186577362175968
+steps=20
+cfg=8.1791
+sampler_name=dpmpp_3m_sde
+scheduler=karras
+model=dreamshaper_5BakedVae.safetensors
+denoise=0.9

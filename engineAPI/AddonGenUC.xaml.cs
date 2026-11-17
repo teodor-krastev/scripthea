@@ -21,6 +21,8 @@ using scripthea.viewer;
 using scripthea.options;
 using UtilsNS;
 using Path = System.IO.Path;
+using Newtonsoft.Json;
+using scripthea.SD_params;
 
 namespace scripthea.engineAPI
 {
@@ -36,9 +38,11 @@ namespace scripthea.engineAPI
         }
         public Dictionary<string, string> opts { get; set; }
         private Options optsRef; private DispatcherTimer dTimer;
-        public void Init(ref Options _opts) 
+        public SD_params_UC sd_params { get; set; }
+        public Dictionary<string, object> vSetting { get => sd_params.vPrms; }
+        public void Init(ref Options _opts, ref SD_params_UC _sd_params) 
         {
-            optsRef = _opts;
+            optsRef = _opts; sd_params = _sd_params;
             if (Directory.Exists(optsRef.iDutilities.AddonGenFolder)) lbTargetFolder.Text = "Addon Gen. folder: " + optsRef.iDutilities.AddonGenFolder;
             else { lbTargetFolder.Text = "Addon Gen.folder - not found"; optsRef.iDutilities.AddonGenFolder = @"d:\Scripthea\images\Reflection\"; }
             opts["addonFolder"] = optsRef.iDutilities.AddonGenFolder;
@@ -60,11 +64,16 @@ namespace scripthea.engineAPI
         {
             if (OnLog != null) OnLog(txt, clr);
         }
-        public event APIparamsHandler APIparamsEvent;
-        protected Dictionary<string, object> OnAPIparams(bool? showIt)
+        
+        public event PossibleParamsHandler PossibleParamsEvent;
+        protected Dictionary<string, TypeCode> OnPossibleParams()
         {
-            return APIparamsEvent?.Invoke(showIt);
+            return PossibleParamsEvent?.Invoke();
         }
+
+        public event ActivateHandler ActivateEvent;
+
+        public string APIaddress { get => ""; }
         public bool isDocked { get { return false; } }
         public UserControl userControl { get { return this as UserControl; } }
         public bool isEnabled { get { return true; } }
@@ -72,9 +81,10 @@ namespace scripthea.engineAPI
         private ImageInfo ii = null;
         private Process process = null;
 
-        public bool GenerateImage(string prompt, string imageDepotFolder, ref ImageInfo iii)
+        public bool GenerateImage(string prompt, string imageDepotFolder, Dictionary<string, object>  apIn, ref ImageInfo iii)
         {
-            Dictionary<string, object> apIn = OnAPIparams(null);
+            if (apIn is null) apIn = new Dictionary<string, object>();
+            apIn["prompt"] = prompt;
             ii = new ImageInfo(apIn); iii = ii;
             if (!Directory.Exists(opts["addonFolder"])) 
                 { Utils.TimedMessageBox("Error: Addon folder <" + opts["addonFolder"] + "> - not found."); return false; }
@@ -89,7 +99,7 @@ namespace scripthea.engineAPI
             string paramFile = Path.Combine(opts["addonFolder"], "parameters.json");
             if (File.Exists(paramFile))
                 if (IsFlReady(paramFile)) File.Delete(paramFile);
-            File.WriteAllText(paramFile, ii.To_String());
+            File.WriteAllText(paramFile, JsonConvert.SerializeObject(apIn, Formatting.Indented));
 
             watchImageDir(opts["addonFolder"]);           
             string queryFile = Path.Combine(opts["addonFolder"], "text2image.bat");
@@ -211,7 +221,7 @@ namespace scripthea.engineAPI
         private void btnTest_Click(object sender, RoutedEventArgs e)
         {
             ii = new ImageInfo(); testMode = true;
-            GenerateImage("Tonight the city is alive with lights that echo heaven's stars.", opts["IDfolder"], ref ii);
+            GenerateImage("Tonight the city is alive with lights that echo heaven's stars.", opts["IDfolder"], vSetting, ref ii);
             testMode = false; ;
         }
         private void btnBrowse_Click(object sender, RoutedEventArgs e)

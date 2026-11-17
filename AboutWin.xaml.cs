@@ -72,7 +72,7 @@ namespace scripthea
             string st = "";
             if (sl.Length > 3) st += "b=" + sl[3];
             st += "&g=";
-            switch (opts.composer.API)
+            switch (opts.engine.API)
             {
                 case "AddonGen": st += "D";
                     break;

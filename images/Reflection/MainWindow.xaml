@@ -8,11 +8,12 @@
         Title="Reflection Addon" Height="450" Width="800" Loaded="wndReflection_Loaded" FontSize="13" >
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="684*"/>
-            <ColumnDefinition Width="109"/>
+            <ColumnDefinition Width="6*"/>
+            <ColumnDefinition Width="300"/>
         </Grid.ColumnDefinitions>
         <TextBox x:Name="tbLog" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"></TextBox>
         <Button x:Name="btnMakeImage" Content="Make an image" Grid.Column="1" Margin="5,5,5.333,0" VerticalAlignment="Top" Background="{x:Null}" BorderBrush="#FF138A01" Click="btnMakeImage_Click" Height="32" FontFamily="Segoe UI Semibold" Foreground="#FF0D5A01"/>
+        <ListBox x:Name="lbParams" Grid.Column="1" Margin="0,40,0,0" ></ListBox>
 
     </Grid>
 </Window>

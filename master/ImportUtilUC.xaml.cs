@@ -34,7 +34,7 @@ namespace scripthea.master
                 ii.FromMeta1111Dict(meta);
                 return true;
             }
-            if (cUtils.GetMetadataComfy(imagePath, out meta))
+            if (ComfyMetadataReader.GetReducedMetadataComfy(imagePath, out meta))
             {
                 if (ii is null) return true;
                 ii.filename = Path.GetFileName(imagePath);

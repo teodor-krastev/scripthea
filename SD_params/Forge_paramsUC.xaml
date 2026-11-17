@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="scripthea.SD_params.Forge_paramsUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:scripthea.SD_params"  xmlns:visualComps="clr-namespace:scripthea.visualComps"            
+             mc:Ignorable="d" SizeChanged="UserControl_SizeChanged">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="590"/>
+            <ColumnDefinition x:Name="colTable" Width="306"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel x:Name="stMain" Margin="3">
+            <GroupBox Height="100" Header="Negative prompt" Margin="5,0">
+                <Grid>
+                    <TextBox x:Name="tbNegativePrompt" BorderBrush="{x:Null}" Margin="0,7,0,0" TextChanged="tbNegativePrompt_TextChanged" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+                </Grid>
+            </GroupBox>
+            <visualComps:NumericSliderUC x:Name="nsWidth" Height="28" Margin="0,5"/>
+            <visualComps:NumericSliderUC x:Name="nsHeight" Height="28" Margin="0,5"/>
+            <StackPanel Height="30" Orientation="Horizontal" Margin="0,5">
+                <Label Content="Sampler: " Margin="10,0,0,0" VerticalAlignment="Center"></Label>
+                <ComboBox x:Name="cbSampler" VerticalAlignment="Center" HorizontalAlignment="Left" Width="150" Background="White" SelectionChanged="cbSampler_SelectionChanged" FontFamily="Segoe UI Semibold" Margin="0" Height="25"/>
+                <Label Content="Scheduler: " Margin="10,0,0,0" VerticalAlignment="Center"></Label>
+                <ComboBox x:Name="cbScheduler" VerticalAlignment="Center" HorizontalAlignment="Left" Width="150" Background="White" SelectionChanged="cbSampler_SelectionChanged" FontFamily="Segoe UI Semibold" Margin="0" Height="25"/>
+            </StackPanel>
+            <visualComps:NumericSliderUC x:Name="nsSamplingSteps" Height="28" Margin="0,5"/>
+            <StackPanel Height="30" Orientation="Horizontal" Margin="0,5">
+                <StackPanel Height="30" Orientation="Horizontal" HorizontalAlignment="Left" Margin="17,0,0,0" Width="200" VerticalAlignment="Center">
+                    <Label HorizontalAlignment="Right" VerticalAlignment="Center" Content="Seed"></Label>
+                    <TextBox x:Name="tbSeed" Text="-1" VerticalAlignment="Center" Margin="5,5,0,2" BorderBrush="#FF9F9E9E" Height="23" TextChanged="tbNegativePrompt_TextChanged" FontFamily="Segoe UI Semibold" Width="150"/>
+                </StackPanel>
+                <CheckBox x:Name="chkRestoreFaces" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="17,0,0,0" Content="Restore Faces" Checked="chkRestoreFaces_Checked" Unchecked="chkRestoreFaces_Checked"></CheckBox>
+                <CheckBox x:Name="chkKeepRatio" VerticalAlignment="Center" Content="Keep WxH ratio" Margin="25,0,0,0" Foreground="Navy" Checked="chkKeepRatio_Checked" Unchecked="chkKeepRatio_Checked"></CheckBox>
+            </StackPanel>
+            <visualComps:DoubleSliderUC x:Name="nsCFGscale" Height="28" Margin="0,5"/>
+            <visualComps:DoubleSliderUC x:Name="nsDenoise" Height="28" Margin="0,5"/>
+            <StackPanel x:Name="stpModel" Height="50" VerticalAlignment="Top" Orientation="Horizontal">
+                <Label Margin="10,0,0,0" Content="Model:" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="13"></Label>
+                <ComboBox x:Name="cbModel" HorizontalAlignment="Left" VerticalAlignment="Center" Text="enter your model here (filename.ext only)" Margin="10,12,0,12" FontSize="13" Width="390" Height="26" SelectionChanged="cbSampler_SelectionChanged" ></ComboBox>
+            </StackPanel>
+            <GroupBox Height="150" Header="Comment" Margin="5,0">
+                <Grid>
+                    <TextBox x:Name="tbComment" BorderBrush="{x:Null}" Margin="0,7,0,0" TextChanged="tbNegativePrompt_TextChanged" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+                </Grid>
+            </GroupBox>
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+            <local:SDsettingsUC x:Name="sdSetting" VerticalAlignment="Top" Width="300" Margin="0,5,0,0"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4*"/>
+                    <ColumnDefinition Width="38"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="tbActiveServer" Height="20" Margin="10,8,3,4" VerticalAlignment="Center" HorizontalAlignment="Left" ></TextBlock>
+                <Button x:Name="btnExportParams" Width="30" Margin="0,3,5,0" BorderThickness="0.7" Style="{StaticResource RoundedSmallButtonStyle}" HorizontalAlignment="Right" Height="27" VerticalAlignment="Center" Background="{x:Null}" Click="btnExportParams_Click" Grid.Column="1" Cursor="Hand">
+                    <Image Source="/Scripthea;component/Properties/export-symbol.1.png" ToolTip="Export params" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0" ></Image>
+                </Button>
+            </Grid>
+            <DataGrid x:Name="dgExtra" ItemsSource="{Binding ExtraParams}" AutoGenerateColumns="False" VerticalAlignment="Top" CanUserAddRows="False" CanUserDeleteRows="False" Margin="3,8,3,3" Width="300">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Extra Parameters" IsReadOnly="True" Binding="{Binding Parameter}" />
+                    <DataGridTextColumn Header="Values" Binding="{Binding Value}" Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <RichTextBox x:Name="rtbLog" Margin="0,5,0,0" BorderBrush="{x:Null}" VerticalScrollBarVisibility="Auto"></RichTextBox>
+        </StackPanel>
+
+    </Grid>
+</UserControl>

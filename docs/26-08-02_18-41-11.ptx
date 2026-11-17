@@ -1,0 +1,10 @@
+seed=466359854565996
+steps=8
+cfg=1.0
+sampler_name=euler
+scheduler=simple
+denoise=1.0
+positive=The mountain path giggles to the soles in the movement of its pebbles, as they flow to new places of rest.  ; impressionism ; simplicity ; Wassily Kandinsky
+model=krea2_turbo_fp8_scaled.safetensors
+width=1024
+height=1024

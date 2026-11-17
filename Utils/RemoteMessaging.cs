@@ -551,7 +551,7 @@ namespace UtilsNS
             mmexec = "abort!Abort!ABORT!";
             if (!Sender.Equals("")) sender = Sender;
             prms.Clear();
-            return JsonConvert.SerializeObject(this);
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
         }
     }
 

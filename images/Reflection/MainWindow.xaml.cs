@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -64,7 +65,7 @@ namespace Reflection
             string prmsTxt = File.ReadAllText(paramFile); 
             Utils.Sleep(500); if (addon_type2) File.Delete(paramFile);
             tbLog.Text = "Input Parameters \n"+prmsTxt;
-            string imgCollection = Path.Combine(Utils.GetBaseLocation(Utils.BaseLocation.oneUp), "simulator");
+            string imgCollection = Path.Combine(Utils.GetBaseLocation(Utils.BaseLocation.twoUp), "simulator");
             tbLog.Text += "\n Image source folder: "+ imgCollection;
             List<string> files = new List<string>(Directory.GetFiles(imgCollection, "*.png"));
             string newImage = Path.Combine(exePath,Path.ChangeExtension(Utils.timeName(), ".png"));
@@ -143,6 +144,9 @@ namespace Reflection
                     delegate ()
                     {
                         if (!e.Name.Equals("parameters.json",StringComparison.InvariantCultureIgnoreCase)) return;
+                        /*string json = System.IO.File.ReadAllText(e.FullPath);
+                        Dictionary<string,object> dct = JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
+                        Utils.dict2ListBox(Utils.dictObject2String(dct), lbParams);*/
                         if (addon_type2) btnMakeImage_Click(null, null);
                     }
                 )

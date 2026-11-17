@@ -103,7 +103,7 @@ namespace ExtCollMng
         public void SaveECdesc(string _folderPath = "")
         {
             string fn = Path.Combine(_folderPath == "" ? folderPath : _folderPath, descName);
-            File.WriteAllText(fn, JsonConvert.SerializeObject(this));
+            File.WriteAllText(fn, JsonConvert.SerializeObject(this, Formatting.Indented));
         }
     }
     public enum Categories
@@ -168,7 +168,7 @@ namespace ExtCollMng
         }
         public string ToJson()
         {
-            return JsonConvert.SerializeObject(this);
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
         }
     }
     public class ECollection

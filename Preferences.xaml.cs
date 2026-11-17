@@ -44,7 +44,6 @@ namespace scripthea
             opts = _opts; 
             LMstudio.Init(ref opts); opts.llm.LMstudio = LMstudio;
         }
-        public string configFilename = Path.Combine(Utils.configPath, "Scripthea.cfg");
 
         private List<string> history;
         

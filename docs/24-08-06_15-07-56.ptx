@@ -1,0 +1,10 @@
+seed=789279616138937
+steps=20
+cfg=8.17907114749706
+sampler_name=dpmpp_3m_sde
+scheduler=karras
+denoise=0.9
+positive=The field is a bounty of clover and sun-strengthened grass.; Jacek Yerka ; minimalism ; simplicity ; Wes Anderson
+width=1086
+height=792
+model=dreamshaper_5BakedVae.safetensors

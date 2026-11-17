@@ -1,0 +1,5 @@
+#{"ImageGenerator":"StableDiffusion","webui":"SD-ComfyUI","application":"Scripthea 3.5.0.153"}
+default={"negative":"","width":872,"height":625,"sampler_name":"euler","steps":21,"seed":321223,"cfg":2.5,"denoise":1.0,"model":"mmmmmmn","comment":"ccc d"}
+working={"negative":"","width":1016,"height":812,"sampler_name":"euler","steps":21,"seed":321223,"cfg":2.5,"denoise":0.0,"model":"mmmmmmu","comment":"ccc d"}
+working2={"negative":"","width":817,"height":612,"sampler_name":"euler","seed":321223,"cfg":2.5,"steps":21,"denoise":0.0,"model":"mmmmmmv","comment":"ccc d"}
+ext-work1={"BoolFct":true,"IntFct1":27,"DoubleFct":139.86,"StringFct":"something","FilenameFct":"D:\\Stable-diffusion\\stable-diffusion-webui-1-9\\requirements.txt","Test":"test123","MultilineFct":"kghli ilugh ilguy iluyg lig iluyg ulogy","ComboFct":"item3","comment":"ccc d"}

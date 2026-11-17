@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:scripthea.composer"
              xmlns:cuestuff ="clr-namespace:scripthea.cuestuff"
              xmlns:external="clr-namespace:scripthea.engineAPI" 
+             xmlns:sd_params="clr-namespace:scripthea.SD_params" 
              xmlns:preview="clr-namespace:scripthea.preview"
              xmlns:extcoll="clr-namespace:ExtCollMng;assembly=ExtCollMng" 
              mc:Ignorable="d" d:DesignHeight="850" FontSize="13" d:DesignWidth="1698.667">
@@ -44,7 +45,7 @@
                         </StackPanel>
 
                         <Button x:Name="btnTest" Content="Test proc" Height="30" Width="120" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" Background="#FFEBF3FA" FontSize="13" Click="btnTest_Click" Style="{StaticResource RoundedButtonStyle}"/>
-                                                    
+
                         <GroupBox x:Name="gbAutoRefresh" VerticalAlignment="Bottom" HorizontalAlignment="Left" Height="45" Header="Auto refresh" Margin="5,0,0,5" BorderBrush="#FFB2BDC3">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Height="26" Margin="0,3,0,0">
                                 <RadioButton x:Name="rbBoth" Content="Both" Margin="10,0,0,0" VerticalAlignment="Center" Tag="3" Checked="chkAutoSingle_Checked" Foreground="Black"></RadioButton>
@@ -86,11 +87,10 @@
                         <StackPanel Orientation="Horizontal" Margin="0,7,0,0" VerticalAlignment="Top">
                             <Label x:Name="lbAPI" Content="Text-to-image generator" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                             <ComboBox x:Name="cbActiveAPI" HorizontalAlignment="Left" SelectedIndex="0" Width="135" FontSize="13" Background="White" Margin="3,2,0,0" SelectionChanged="cbActiveAPI_SelectionChanged" FontWeight="Bold" FontFamily="Segoe UI Semibold">
-                                <ComboBoxItem x:Name = "cbiAddonGen" Content = "AddonGen"/>
                                 <ComboBoxItem x:Name="cbiSD_Forge" Content="SD-A1111/Forge"/>
                                 <ComboBoxItem x:Name="cbiSD_ComfyUI" Content="SD-ComfyUI"/>
-                                <ComboBoxItem x:Name="cbiCraiyon" Content="Craiyon"/>
-                                <ComboBoxItem x:Name="cbiSimulation" Content="Simulation"/>
+                                <ComboBoxItem x:Name="cbiAddonGen" Content = "AddonGen"/>
+                                <!--<ComboBoxItem x:Name="cbiSimulation" Content="Simulation"/> -->
                             </ComboBox>
                             <Image x:Name="imgAPIdialog"  Width="25" Height="25" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="6,3,0,0" Cursor="Hand" MouseDown="imgAPIdialog_MouseDown" Source="/Scripthea;component/Properties/gears1.png"/>
                             <Label x:Name="lbSessionSpan" Margin="10,0,0,0"></Label>
@@ -98,7 +98,6 @@
                     </Grid>
                 </TabItem>
             </TabControl>
-
             <GridSplitter x:Name="gridSplitCue" HorizontalAlignment="Stretch" Height="5" Margin="0" Grid.Row="2" VerticalAlignment="Top"/>
             <cuestuff:CuePoolUC x:Name="cuePoolUC"  Margin="0,6,0,0" Grid.Row="3"/>
         </Grid>
@@ -131,21 +130,19 @@
                             <Label x:Name="lbHelpScan" Content="?" Margin="0,-3,0,0" FontFamily="Segoe UI Black" FontSize="16" Cursor="Hand" Foreground="#FF001DFF" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" MouseDown="lbHelp_MouseDown"></Label>
                         </Grid>
                     </TabItem.Header>
-
                     <Grid>
                         <preview:PreviewUC x:Name="previewUC" Margin="0" FontFamily="Segoe UI" FontSize="13"/>
                     </Grid>
                 </TabItem>
-                <TabItem x:Name="tiSD_API"  Background="#FFFFFFEA" Height="30" Width="160" Margin="20,-3,-20,0" BorderBrush="#FF973C14" FontFamily="Lucida Sans" FontSize="14" Style="{StaticResource RoundedBottomTabItemStyle}">
+                <TabItem x:Name="tiSDparams"  Background="#FFFFFFEA" Height="30" Width="160" Margin="20,-3,-20,0" BorderBrush="#FF973C14" FontFamily="Lucida Sans" FontSize="14" Style="{StaticResource RoundedBottomTabItemStyle}">
                     <TabItem.Header>
                         <Grid Width="150">
                             <TextBlock Text="SD Parameters" VerticalAlignment="Center" HorizontalAlignment="Center" />
                             <Label x:Name="lbHelpSDparam" Content="?" Margin="0,-3,0,0" FontFamily="Segoe UI Black" FontSize="16" Cursor="Hand" Foreground="#FF001DFF" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" MouseDown="lbHelp_MouseDown"></Label>
                         </Grid>
                     </TabItem.Header>
-
                     <Grid>
-                        <external:SD_params_UC x:Name="sd_params_UC" Margin="0" FontFamily="Segoe UI" FontSize="13"/>
+                        <sd_params:SD_params_UC x:Name="sd_params_UC"></sd_params:SD_params_UC>
                     </Grid>
                 </TabItem>
                 <TabItem x:Name="tiExtCollMng" Header="External collections" Background="#FFECECEC" Height="30" Width="150" Margin="20,-3,-20,0" BorderBrush="#FF14972F" Style="{StaticResource RoundedBottomTabItemStyle}">
@@ -158,7 +155,6 @@
                         <GridSplitter VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="4" Grid.Row="1"></GridSplitter>
                     </Grid>
                 </TabItem>
-
             </TabControl>
         </Grid>
     </Grid>

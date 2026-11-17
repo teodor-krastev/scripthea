@@ -19,13 +19,14 @@ using Path = System.IO.Path;
 using Newtonsoft.Json;
 using scripthea.master;
 using scripthea.options;
+using scripthea.SD_params;
 using UtilsNS;
 
 namespace scripthea.viewer
 {
     public class ImageInfo
     {
-        public enum ImageGenerator { StableDiffusion, ExtGen, Craiyon, AddonGen, FromDescFile }
+        public enum ImageGenerator { StableDiffusion, ExtGen, Craiyon, AddonGen, FromDescFile } // limit the use to import ONLY 777
         
         // StableDiffusion coverts SD and Addon Gen if the latter is created from within Scrithea, in most cases identical
         // 
@@ -81,15 +82,22 @@ namespace scripthea.viewer
         {
             FromString(json);
         }
-        public ImageInfo(Dictionary<string, object> dict)
+        public ImageInfo(Dictionary<string, object> dict, EngineType engineType = EngineType.unknown)
         {
-            FromDictionary(dict);
+            FromDictionary(dict, engineType);
             if (!(dict is null))
                 if (!dict.ContainsKey("job_timestamp")) job_timestamp = DateTime.Now.ToString("G");
         }
-        /*{"prompt", "String" }, {"negative_prompt", "String" }, { "seed", "Int64" }, { "width", "Int64" }, { "height", "Int64" },
+        public static readonly List<string> idParams = new List<string> // params in DECSRIPTION.id list       
+        {
+            "prompt", "negative_prompt", "seed", "width", "height", "sampler_name", "cfg_scale", "steps", "restore_faces", "denoising_strength", "model","sd_model_name", "sampler_name", "scheduler", 
+            "job_timestamp", "sd_model_hash", "filename", "rate", "tags", "history", "MD5Checksum"
+        };
+
+        /* Based on Forge and extended with some internal
+            {"prompt", "String" }, {"negative_prompt", "String" }, { "seed", "Int64" }, { "width", "Int64" }, { "height", "Int64" },
             { "sampler_name", "String" }, { "cfg_scale", "Double" }, { "steps", "Int64" }, { "batch_size", "Int64" }, { "restore_faces", "Boolean" },
-            { "model", "String" }, { "sd_model_hash", "String" }, { "denoising_strength", "Int64" }, { "job_timestamp", "String" }*/
+            { "model", "String" }, { , "String" }, { "denoising_strength", "Int64" }, { , "String" }*/
         public string prompt { get; set; }
         public string negative_prompt { get; set; }
         public long steps { get; set; }
@@ -101,6 +109,7 @@ namespace scripthea.viewer
         public long height { get; set; }
         public long batch_size { get; set; }
         public bool restore_faces { get; set; }
+        public string scheduler { get; set; }
         public string model { get; set; }
         public string sd_model_hash { get; set; }
         public string filename { get; set; } // without folder
@@ -177,10 +186,10 @@ namespace scripthea.viewer
             suggestedName = Utils.AvoidOverwrite(suggestedName);
             return true;
         }
-        public void FromString(string json)
+        public void FromString(string json, EngineType engineType = EngineType.unknown)
         {
             Dictionary<string, object> dict = JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
-            FromDictionary(dict);
+            FromDictionary(dict, engineType);
         }
         public bool SameAs(ImageInfo imageInfo)
         {
@@ -188,24 +197,64 @@ namespace scripthea.viewer
         }
         public string To_String()
         {
-            return JsonConvert.SerializeObject(this);
-        }        
-        public void FromDictionary(Dictionary<string, object> dict)
+            return JsonConvert.SerializeObject(this, Formatting.None);
+        }   
+        private bool ContainsSubkey(Dictionary<string, object> dict, string subkey, out string found)
         {
-            if (dict is null) return;
+            found = "";
+            foreach(var pair in dict)
+            {
+                if (pair.Key.Contains(subkey)) { found = pair.Key; break; }
+            }
+            return !found.Equals("");
+        }
+        public void FromDictionary(Dictionary<string, object> dictIn, EngineType engineType = EngineType.unknown)
+        {
+            if (dictIn is null) return; EngineType et = EngineType.forge; 
+            if (engineType == EngineType.unknown)
+            {
+                if (dictIn.ContainsKey("prompt")) et = EngineType.forge;
+                if (dictIn.ContainsKey("positive")) et = EngineType.comfy;
+            }
+            else et = engineType;
+            if (engineType == EngineType.addon) et = EngineType.comfy; // AddOn uses comfy naming (by default)
+            Dictionary<string, object> dict; 
+            if (et == EngineType.forge) dict = new Dictionary<string, object>(dictIn); // forge
+            else // comfy
+            {
+                dict = new Dictionary<string, object>();
+                foreach (var pair in dictIn)
+                {
+                    string key = SDsideComfy.GetParamFromComfy(pair.Key);
+                    if (key == "")
+                    {
+                        if (idParams.Contains(pair.Key)) dict.Add(pair.Key, pair.Value);
+                        continue;
+                    }                       
+                    dict.Add(key, pair.Value);
+                }                   
+            }
             if (dict.ContainsKey("prompt")) prompt = Convert.ToString(dict["prompt"]);
             negative_prompt = dict.ContainsKey("negative_prompt") ? Convert.ToString(dict["negative_prompt"]) : "";
             rate = dict.ContainsKey("rate") ? Convert.ToInt32(dict["rate"]) : 0;
             if (dict.ContainsKey("steps")) steps = Convert.ToInt64(dict["steps"]);
-            if (dict.ContainsKey("sampler_name")) sampler_name = Convert.ToString(dict["sampler_name"]);
-            if (dict.ContainsKey("cfg_scale")) cfg_scale = Convert.ToDouble(dict["cfg_scale"]);
-            seed = dict.ContainsKey("seed") ? Convert.ToInt64(dict["seed"]) : 0;
+            if (ContainsSubkey(dict, "sampler", out string samplerName)) sampler_name = Convert.ToString(dict[samplerName]);
+            if (ContainsSubkey(dict, "cfg", out string cfg_name)) cfg_scale = Convert.ToDouble(dict[cfg_name]);            
+            if (dict.ContainsKey("seed"))
+            {
+                if (long.TryParse(Convert.ToString(dict["seed"]), out long l)) seed = l;
+                else seed = 0;
+            }
+            else seed = -1; 
             if (dict.ContainsKey("width")) width = Convert.ToInt64(dict["width"]);
             if (dict.ContainsKey("height")) height = Convert.ToInt64(dict["height"]);
-            denoising_strength = dict.ContainsKey("denoising_strength") ? Convert.ToDouble(dict["denoising_strength"]) : 0;
+            denoising_strength = dict.ContainsKey("denoising_strength") ? Convert.ToDouble(dict["denoising_strength"]) : 1;
             batch_size = dict.ContainsKey("batch_size") ? Convert.ToInt64(dict["batch_size"]) : 1;
             restore_faces = dict.ContainsKey("restore_faces") ? Convert.ToBoolean(dict["restore_faces"]) : false;
+
+            if (ContainsSubkey(dict, "scheduler", out string scheduler_name)) scheduler = Convert.ToString(dict[scheduler_name]);
             if (dict.ContainsKey("model")) model = Convert.ToString(dict["model"]);
+            else if (dict.ContainsKey("sd_model_name")) model = Convert.ToString(dict["sd_model_name"]);
             if (dict.ContainsKey("sd_model_hash")) sd_model_hash = Convert.ToString(dict["sd_model_hash"]);
             if (dict.ContainsKey("filename")) filename = Convert.ToString(dict["filename"]);
             if (dict.ContainsKey("job_timestamp")) job_timestamp = Convert.ToString(dict["job_timestamp"]);
@@ -245,9 +294,10 @@ namespace scripthea.viewer
             if (dict.ContainsKey("steps")) steps = Convert.ToInt32(dict["steps"]);
             if (dict.ContainsKey("sampler_name")) sampler_name = dict["sampler_name"];
             if (dict.ContainsKey("scale")) cfg_scale = Convert.ToInt32(dict["scale"]);
-            if (dict.ContainsKey("scheduler")) model = dict["scheduler"];
+            if (dict.ContainsKey("scheduler")) scheduler = dict["scheduler"];
             if (dict.ContainsKey("model")) model = dict["model"];
             if (dict.ContainsKey("denoise")) denoising_strength = Convert.ToDouble(dict["denoise"]);
+            else denoising_strength = 1.0;
             batch_size = 1; restore_faces = false;
             // not from comfy metadata
             rate = dict.ContainsKey("rate") ? Convert.ToInt32(dict["rate"]) : 0;
@@ -332,6 +382,31 @@ namespace scripthea.viewer
     {
         public enum SD_WebUI { NA, A1111, ComfyUI }
         public SD_WebUI sd_WebUI;
+        public bool oldVersion = false;
+        private void ReadHeader(string hdr)
+        {           
+            header = JsonConvert.DeserializeObject<Dictionary<string, string>>(hdr);
+                
+            if (header.ContainsKey("ImageGenerator"))
+                foreach (ImageInfo.ImageGenerator ig in Enum.GetValues(typeof(ImageInfo.ImageGenerator)))
+                {
+                    if (ig.Equals(header["ImageGenerator"])) imageGenerator = ig;
+                }
+            sd_WebUI = SD_WebUI.NA;
+            if (imageGenerator.Equals(ImageInfo.ImageGenerator.StableDiffusion) && header.ContainsKey("webui"))
+            {
+                string webui = header["webui"];
+                if (webui.Equals("AUTOMATIC1111") || webui.Equals("A1111")) sd_WebUI = SD_WebUI.A1111;
+                if (webui.Equals("ConmfyUI")) sd_WebUI = SD_WebUI.ComfyUI;
+            }
+            if (header.ContainsKey("application"))
+            {
+                string[] sa = header["application"].Split(' ');
+                if (sa[0] != "Scripthea" || sa.Length != 2) { Utils.TimedMessageBox("Error[125]: NOT Scripthea image depot file!", "Error", 5000); return; }
+                string[] sb = sa[1].Split('.'); if (sb.Length != 4) return;
+                appBuilt = Convert.ToInt32(sb[3]); oldVersion = appBuilt < 70;
+            }            
+        }
         public ImageDepot(string _folder, ImageInfo.ImageGenerator _imageGenerator = ImageInfo.ImageGenerator.FromDescFile, SD_WebUI _sd_WebUI = SD_WebUI.NA, bool _IsReadOnly = false)
         {
             if (!Directory.Exists(_folder)) return; isReadOnly = _IsReadOnly; string desc = Path.Combine(_folder, SctUtils.descriptionFile);
@@ -348,34 +423,13 @@ namespace scripthea.viewer
                         if (ImageDepotConvertor.AutoConvert) ImageDepotConvertor.Old2New(_folder); // convert 
                         else isReadOnly = true;                                                    // OR lock
                     }                   
-                }
-                // reading header
+                }                
                 List<string> body = Utils.readList(desc, false); descText = File.ReadAllText(desc);
-                if (body.Count == 0) return; bool oldVersion = false;
-                if (body[0].StartsWith("#"))
-                {
-                    header = JsonConvert.DeserializeObject<Dictionary<string, string>>(body[0].Substring(1));
-                    body.RemoveAt(0);
-                    if (header.ContainsKey("ImageGenerator"))
-                        foreach (ImageInfo.ImageGenerator ig in Enum.GetValues(typeof(ImageInfo.ImageGenerator)))
-                        {
-                            if (ig.Equals(header["ImageGenerator"])) imageGenerator = ig;
-                        }
-                    sd_WebUI = SD_WebUI.NA;
-                    if (imageGenerator.Equals(ImageInfo.ImageGenerator.StableDiffusion) &&  header.ContainsKey("webui"))
-                    {
-                        string webui = header["webui"];                       
-                        if (webui.Equals("AUTOMATIC1111") || webui.Equals("A1111")) sd_WebUI = SD_WebUI.A1111;
-                        if (webui.Equals("ConmfyUI")) sd_WebUI = SD_WebUI.ComfyUI;
-                    }
-                    if (header.ContainsKey("application"))
-                    {
-                        string[] sa = header["application"].Split(' ');
-                        if (sa[0] != "Scripthea" || sa.Length != 2) { Utils.TimedMessageBox("Error[125]: NOT Scripthea image depot file!", "Error", 5000); return; }
-                        string[] sb = sa[1].Split('.'); if (sb.Length != 4) return;
-                        appBuilt = Convert.ToInt32(sb[3]); oldVersion = appBuilt < 70;
-                    }
-                }
+                if (body.Count == 0) return; 
+                // reading header
+
+                if (body[0].StartsWith("#")) { ReadHeader(body[0].Substring(1)); body.RemoveAt(0); }
+
                 foreach (string ss in body)
                 {
                     ImageInfo ii = new ImageInfo();
@@ -396,15 +450,15 @@ namespace scripthea.viewer
         }
         public int appBuilt { get; private set; }
         public bool isReadOnly { get; private set; }
-        private bool _IsChanged = false;
-        public bool IsChanged()
+        private bool _HasChanged = false;
+        public bool HasChanged()
         {
             if (items.Count == 0) return false;
-            bool bb = _IsChanged;
+            bool bb = _HasChanged;
             foreach (ImageInfo ii in items) bb |= ii.IsChanged;
             return bb;
         }
-        public void OnClose() { if (IsChanged()) Save(true); }
+        public void OnClose() { if (HasChanged()) Save(true); }
         public string descText { get; private set; }
         public Dictionary<string, string> header;
         public List<ImageInfo> items { get; set; }
@@ -425,12 +479,12 @@ namespace scripthea.viewer
                 string fn = Path.Combine(path, items[idx].filename);
                 if (File.Exists(fn)) File.Delete(fn);
             }
-            items.RemoveAt(idx); _IsChanged = true;
+            items.RemoveAt(idx); _HasChanged = true;
             return true;
         }
         public ImageDepot VirtualClone(string targetPath, List<Tuple<int, string, int, string>> filter = null) 
             // int -> index; string -> filename (may differ); string -> prompt (for consistency)
-            // specifically for Export
+            // specifically for Export !
         {
             if (!Directory.Exists(targetPath)) return null;
             ImageDepot dp = new ImageDepot(targetPath, imageGenerator, sd_WebUI, isReadOnly);
@@ -448,21 +502,26 @@ namespace scripthea.viewer
             }
             return dp;
         }
+        public bool ReloadFromDisk()
+        {
+            return true;
+        }
         public bool IsSameAs(ImageDepot imageDepot) // compare data, location-agnostic
         {
             if (imageDepot is null) return false;
-            bool bb = JsonConvert.SerializeObject(header).Equals(JsonConvert.SerializeObject(imageDepot.header));
+            bool bb = JsonConvert.SerializeObject(header, Formatting.None).Equals(JsonConvert.SerializeObject(imageDepot.header, Formatting.None));
             if ((items.Count != imageDepot.items.Count) || !bb) return false;
             for (int i = 0; i < items.Count; i++)
                 bb &= items[i].SameAs(imageDepot.items[i]);
             return bb;
         }
-        public bool IsSameAs(string imageFolder) // compare DESCRIPTION.idf and location
+        public bool IsSameAs(string depotPath = "") // compare DESCRIPTION.idf and location
         {
-            bool bb = Directory.Exists(imageFolder) && Utils.comparePaths(imageFolder, path);
-            if (!bb || descText is null) return false;
-            bb = descText == File.ReadAllText(Path.Combine(imageFolder, SctUtils.descriptionFile));
-            return bb;
+            string dp = depotPath == "" ? path : depotPath;
+            if (!Directory.Exists(dp) || !Utils.comparePaths(dp, path)) return false;
+            string fp = Path.Combine(dp, SctUtils.descriptionFile);
+            if (!File.Exists(fp)) return false;
+            return descText.Trim().Equals(File.ReadAllText(fp).Trim());
         }
         public bool IsSameAs(List<Tuple<int, string, int, string>> items) // compare exported to viewer items 
         {
@@ -506,7 +565,7 @@ namespace scripthea.viewer
             } while (fnd);
             return new List<string>(imgs);
         }
-        public string path { get; private set; }
+        public string path { get; private set; } // to iDepot
         public ImageInfo.ImageGenerator imageGenerator { get; private set; }
         public bool Validate(bool? correctEntry) // argument: remove or not unlinked entries; if correctEntry is null ask user
                                                  // return true: if no mismatched entries (OK depot) OR if correctEntry and file is missing then entries are deleted
@@ -565,7 +624,7 @@ namespace scripthea.viewer
             {
                 w.WriteLine(ii.To_String());
             }
-            items.Add(ii); _IsChanged = true;
+            items.Add(ii); _HasChanged = true;
             return true;
         }
         public void Save(bool forced = false)
@@ -574,7 +633,7 @@ namespace scripthea.viewer
                 if (isReadOnly) return;
             List<string> ls = new List<string>();
             if (!header.ContainsKey("application")) header["application"] = "Scripthea " + Utils.getAppFileVersion;
-            ls.Add("#" + JsonConvert.SerializeObject(header)); _IsChanged = false; 
+            ls.Add("#" + JsonConvert.SerializeObject(header, Formatting.None)); _HasChanged = false; 
             foreach (ImageInfo ii in items)
                 { ii.IsChanged = false; ls.Add(ii.To_String());}                
             Utils.writeList(Path.Combine(path, SctUtils.descriptionFile), ls);            

@@ -1,0 +1,20 @@
+#{"ImageGenerator":"StableDiffusion","webui":"SD-ComfyUI","application":"Scripthea 3.5.0.153"}
+default={"negative":"","width":512,"height":512,"sampler_name":"euler_ancestral","steps":2,"seed":0,"cfg":2.0,"sd_model_name":"qwen_image_fp8_e4m3fn.safetensors","comment":""}
+working={"negative":"","width":968,"height":775,"sampler_name":"euler","steps":21,"seed":0,"cfg":6.89,"denoise":1.0,"model":"flux-2-klein-9b-fp8.safetensors","scheduler":"karras","comment":""}
+v1-5-pruned-0BW={"negative":"","width":1056,"height":862,"sampler_name":"euler","steps":22,"seed":0,"cfg":6.63,"denoise":1.0,"model":"v1-5-pruned.safetensors","scheduler":"normal","comment":"very first rich and usable diffusion model"}
+v1-5-pruned-1BW={"negative":"","width":1056,"height":862,"sampler_name":"dpmpp_2m","steps":22,"seed":0,"cfg":6.63,"denoise":1.0,"model":"v1-5-pruned.safetensors","scheduler":"karras","comment":"very first rich and usable diffusion model"}
+sd_xl_base-0BW={"negative":"","width":1056,"height":862,"sampler_name":"euler_ancestral","steps":22,"seed":0,"cfg":6.63,"denoise":1.0,"model":"sd_xl_base_1.0.safetensors","scheduler":"normal","comment":""}
+sd_xl_base-1BW={"negative":"","width":1056,"height":862,"sampler_name":"dpmpp_2m","steps":22,"seed":0,"cfg":6.63,"denoise":1.0,"model":"sd_xl_base_1.0.safetensors","scheduler":"karras","comment":"l"}
+sdxl_lightning-0BW={"negative":"","width":1056,"height":862,"sampler_name":"euler","steps":8,"seed":0,"cfg":6.63,"denoise":1.0,"comment":""}
+sd3.5_large_turbo-0SLT={"negative":"","width":1056,"height":862,"sampler_name":"euler","steps":4,"seed":0,"cfg":1.2,"denoise":1.0,"comment":""}
+dreamshaper-5-0BW={"negative":"","width":1056,"height":862,"sampler_name":"euler_ancestral","steps":22,"seed":0,"cfg":6.63,"model":"dreamshaper_5BakedVae.safetensors","scheduler":"normal","comment":""}
+dreamshaper-5-1BW={"negative":"","width":1056,"height":862,"sampler_name":"dpmpp_2m","steps":22,"seed":0,"cfg":6.63,"denoise":1.0,"model":"dreamshaper_5BakedVae.safetensors","scheduler":"karras","comment":""}
+dreamshaper-xl-lighting-0BW={"negative":"","width":1056,"height":862,"sampler_name":"dpmpp_sde","steps":6,"seed":0,"cfg":6.63,"denoise":1.0,"model":"DreamShaperXL_Lightning.safetensors","scheduler":"karras","comment":""}
+aura_flow-0BW={"negative":"","width":1056,"height":862,"sampler_name":"uni_pc","steps":25,"seed":0,"cfg":3.5,"denoise":1.0,"model":"aura_flow_0.3.safetensors","scheduler":"normal","comment":""}
+qwen_image_2.1={"negative":"no text","width":1056,"height":862,"sampler_name":"euler_ancestral","steps":8,"seed":0,"cfg":1.0,"sd_model_name":"qwen_image_fp8_e4m3fn.safetensors","comment":""}
+Flux-2-klein={"negative":"","width":1056,"height":862,"seed":0,"model":"flux-2-klein-9b-fp8.safetensors","comment":"most of params are fixed for this model"}
+playground-PG={"negative":"","width":1045,"height":773,"sampler_name":"euler","steps":25,"seed":0,"cfg":5.0,"denoise":1.0,"comment":""}
+HiDream_dev={"width":1056,"height":862,"sampler_name":"euler_ancestral","steps":28,"seed":0,"cfg":1.0,"comment":""}
+Krea2-turbo-0KT={"width":1045,"height":773,"sampler_name":"euler","steps":8,"seed":0,"cfg":1.0,"model":"krea2_turbo_fp8_scaled.safetensors","comment":""}
+Serendipity-0KT={"width":1045,"height":773,"sampler_name":"euler","steps":8,"seed":0,"cfg":1.0,"model":"Serendipity-V2-Int8-ConvRot.safetensors","comment":"based of Krea2 model"}
+Krea2-raw-0KT={"width":1024,"height":768,"sampler_name":"euler","steps":52,"seed":0,"cfg":3.5,"model":"krea2_raw_int8_convrot.safetensors","comment":""}

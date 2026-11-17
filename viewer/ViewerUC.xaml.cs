@@ -51,9 +51,7 @@ namespace scripthea.viewer
         int Count { get; }
         int CountChecked { get; }
         List<Tuple<int, string, int, string>> GetItems(bool check, bool uncheck); // idx, filename, rate, prompt
-    }
-
-    
+    }  
     /// <summary>
     /// Interaction logic for ViewerUC.xaml
     /// </summary>
@@ -66,10 +64,9 @@ namespace scripthea.viewer
             views.Add(tableViewUC); tableViewUC.SelectEvent += new TableViewUC.PicViewerHandler(picViewerUC.loadPic); 
             views.Add(gridViewUC);  gridViewUC.SelectEvent += new GridViewUC.PicViewerHandler(picViewerUC.loadPic);
             picViewerUC.OnUpdateVisRecord += new UpdateVisRecEventHandler(UpdateVisRecord);
-
         }
         public bool HasTheFocus { get; set; }
-        private ImageDepot iDepot; // { get; private set; }
+        private ImageDepot iDepot; // { get; set; }
         public iPicList activeView { get { int idx = tabCtrlViews.SelectedIndex == 2 ? 0 : tabCtrlViews.SelectedIndex; return views[idx]; } }
         private DispatcherTimer timer;
         private Options opts;
@@ -81,7 +78,7 @@ namespace scripthea.viewer
         {
             opts = _opts;
             numDly.Minimum = 1; numDly.Maximum = 99; numDly.Value = 3;
-            _imageFolder = opts.composer.ImageDepotFolder; chkAutoRefresh.IsChecked = opts.viewer.Autorefresh; iDepot = null;
+            _imageFolder = opts.composer.ImageDepotFolder; AutoRefresh = opts.viewer.Autorefresh; iDepot = null;
             colListWidth.Width = new GridLength(opts.composer.ViewColWidth);
             ImageDepotConvertor.AutoConvert = true; 
             foreach (iPicList ipl in views)
@@ -93,7 +90,7 @@ namespace scripthea.viewer
         {
             iDepot?.OnClose();
             opts.composer.ViewColWidth = Convert.ToInt32(colListWidth.Width.Value);
-            opts.viewer.Autorefresh = chkAutoRefresh.IsChecked.Value;
+            opts.viewer.Autorefresh = AutoRefresh;
             foreach (iPicList ipl in views)
                 ipl.Finish();
             picViewerUC.Finish();
@@ -102,6 +99,7 @@ namespace scripthea.viewer
         public UserControl parrent { get { return this; } }
         public GroupBox groupFolder { get { return gbFolder; } }
         public TextBox textFolder { get { return tbImageDepot; } }
+        public bool AutoRefresh { get => chkAutoRefresh.IsChecked.Value; private set { chkAutoRefresh.IsChecked = value; } }
         public string imageFolderShown { get; private set; }
         private string _imageFolder;
         public string imageFolder // the text box or default
@@ -154,16 +152,20 @@ namespace scripthea.viewer
             activeView?.Clear(); picViewerUC?.Clear(); activeView?.MarkWithMask(""); UpdateCounter(true);
         }
         private bool updating = false; private bool showing = false;
-        public bool ShowImageDepot(string iFolder)
+        public bool ShowImageDepot(string iFolder) // the best way to call it from outside
         {
             if (updating) return false;
             try
             {
-                updating = true;
-                if (iFolder.Equals(emptyText)) return Refresh(true, emptyText); 
-
-                if (Directory.Exists(iFolder)) tbImageDepot.Text = iFolder; 
-                else tbImageDepot_TextChanged(null, null);           
+                updating = true; // stop update over update
+                if (iFolder.Equals(emptyText) || iFolder.Equals("")) return Refresh(AutoRefresh, emptyText);
+                bool bb = false; //  iDepot in memory is the same as on file
+                if (!(iDepot is null)) bb = iDepot.IsSameAs(iFolder);
+                if (!bb)
+                {
+                    if (Directory.Exists(iFolder)) tbImageDepot.Text = iFolder; 
+                    tbImageDepot_TextChanged(null, null);           
+                }
                 return tbImageDepot.Foreground.Equals(Brushes.Black);
             }
             finally{ updating = false; showing = true; }
@@ -196,7 +198,7 @@ namespace scripthea.viewer
                 {
                     if (iDepot.isEnabled)
                         if (iDepot.items.Count > 0)
-                        { lbDepotInfo.Content = iDepot.items.Count.ToString() + " images" + (iDepot.IsChanged() ? "*" : ""); return iDepot.items.Count; }
+                        { lbDepotInfo.Content = iDepot.items.Count.ToString() + " images" + (iDepot.HasChanged() ? "*" : ""); return iDepot.items.Count; }
                 }
                 cnt = SctUtils.checkImageDepot(imageFolder);
             }
@@ -205,7 +207,6 @@ namespace scripthea.viewer
             btnPlay.IsEnabled = cnt > 0;
             return cnt;
         }
-        private TabItem lastTabItem = null;
         public void RefreshDepotFileWithChanges()
         {
             iDepot?.OnClose(); // update the file from memory
@@ -219,18 +220,18 @@ namespace scripthea.viewer
                 if (views is null) return true; int k = UpdateCounter(!forced); 
                 if (forced)
                 { 
-                    if (iFolder.Equals(emptyText)) 
+                    if (iFolder.Equals(emptyText) || iFolder.Equals("")) // tabula rassa
                     {  
                         if (tabCtrlViews.SelectedIndex == 2) iDepotStats.Clear();
                         else activeView?.Clear(); 
-                        picViewerUC.Clear(); UpdateCounter(true); return true;  
+                        picViewerUC.Clear(); UpdateCounter(true);  
                     }
                     if (Directory.Exists(iFolder))
                     {
                         if (SctUtils.checkImageDepot(iFolder, true) == 0) { iDepot?.items.Clear(); Clear(); return true; }   
-                        iDepot = new ImageDepot(iFolder);
+                        iDepot = new ImageDepot(iFolder); // loading
                     }
-                    else { if (iFolder != "") { Log("Warning[873]: Non-valid directory > " + iFolder); return false; } }
+                    else { if (!(iFolder.Equals("") || iFolder.Equals(emptyText))) { Log("Warning[873]: Invalid directory > " + iFolder); return false; } }
                     if (iDepot is null && Directory.Exists(imageFolder)) iDepot = new ImageDepot(imageFolder);
                     if (iDepot is null || !iDepot.isEnabled) { Log("Error[874]: Wrong image-depot"); return false; }
 
@@ -243,6 +244,7 @@ namespace scripthea.viewer
                         UpdateCounter(false); btnPlay.IsEnabled = false;
                         return true;
                     }
+                    // the views get only the export
                     List<Tuple<int, string, int, string>> decompImageDepot = iDepot.Export2Viewer();
                     animation = false; 
                     if (!Utils.isNull(decompImageDepot))
@@ -258,7 +260,7 @@ namespace scripthea.viewer
                 }
                 else
                 {
-                    if (iDepot is null) return Refresh(true); 
+                    if (iDepot is null) return Refresh(true, iFolder); 
                     if (!Directory.Exists(iFolder)) { Log("Error[873]: Missing directory > " + iFolder); return false; }
 
                     if (activeView.iDepot is null) return Refresh(true);
@@ -268,10 +270,15 @@ namespace scripthea.viewer
                 }
                 return true;
             }
-            finally { lastTabItem = (TabItem)tabCtrlViews.SelectedItem;  }
+            finally {   }
         }
         private void btnRefresh_Click(object sender, RoutedEventArgs e) 
         {
+            if (!(iDepot is null) && opts.general.debug)
+            {
+                if (iDepot.IsSameAs()) opts.Log("No changes in depot file");
+                else opts.Log("Changes in depot file");
+            }
             string iFolder = tbImageDepot.Text.Trim();
             if (!Directory.Exists(iFolder)) iFolder = emptyText;
             Refresh(true, iFolder);
@@ -284,12 +291,12 @@ namespace scripthea.viewer
                 tbImageDepot.Foreground = Brushes.Black;
             else 
                 tbImageDepot.Foreground = Brushes.Red;  // flag if wrong folder              
-            if (chkAutoRefresh.IsChecked.Value)
+            if (AutoRefresh)
                 btnRefresh_Click(sender, e);           
         }
         private void chkAutoRefresh_Checked(object sender, RoutedEventArgs e)
         {
-            if (chkAutoRefresh.IsChecked.Value) { colRefresh.Width = new GridLength(0); btnRefresh.Visibility = Visibility.Collapsed; btnRefresh_Click(btnRefresh, e); }
+            if (AutoRefresh) { colRefresh.Width = new GridLength(0); btnRefresh.Visibility = Visibility.Collapsed; btnRefresh_Click(btnRefresh, e); }
             else { colRefresh.Width = new GridLength(40); btnRefresh.Visibility = Visibility.Visible; }
         }
         private void tabCtrlViews_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -312,7 +319,7 @@ namespace scripthea.viewer
                 }                  
                 if (tabCtrlViews.SelectedItem.Equals(tiStats)) { btnPlay.IsEnabled = false; iDepotStats.OnChangeDepot(imageFolder); return; }
                 bool bb = true;
-                if (chkAutoRefresh.IsChecked.Value && showing && !iDepot.IsSameAs(activeView.GetItems(true, true)))
+                if (AutoRefresh && showing && !iDepot.IsSameAs(activeView.GetItems(true, true))) // compare the content of activeView with iDepot
                 {
                     bb = Refresh(true); // from iDepot
                     iDepot.Save();

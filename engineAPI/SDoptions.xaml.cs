@@ -21,7 +21,7 @@ using UtilsNS;
 
 namespace scripthea.engineAPI
 {
-    public class SDoptions // configuration only (the main state/switch is in opts)
+    public class SDoptions // configuration only (the main state/switch is in sdOpts)
     {
         public SDoptions()
         {
@@ -31,7 +31,7 @@ namespace scripthea.engineAPI
         public bool autoCloseCmd;
         // A1111/ComfyUI
         public string SDloc1111;
-        public bool APIcommSD; // if APIcommSD then API vs pyScript switch 
+        //public bool APIcommSD; // if APIcommSD then API vs pyScript switch 
         public bool closeAtEndOfScan;
         public bool measureGPUtemp;
         public bool ValidateScript;
@@ -45,7 +45,7 @@ namespace scripthea.engineAPI
 
         public void save(string configFilename)
         {
-            File.WriteAllText(configFilename, JsonConvert.SerializeObject(this));
+            File.WriteAllText(configFilename, JsonConvert.SerializeObject(this, Formatting.Indented));
         }
     }
     /// <summary>
@@ -54,38 +54,38 @@ namespace scripthea.engineAPI
     public partial class SDoptionsWindow : Window
     {
         protected string configFilename = Path.Combine(Utils.configPath, "StableDiffusion.cfg");  
-        public bool keepOpen = true;
+        public bool keepOpen = true; public SDoptions sdOpts; EngineType engineType;
         public bool? ValidScript { get; private set; } = null; // unvalidated
         public bool? ValidAPI { get; private set; } = null; // unvalidated
         /// <summary>
         /// dialog box constructor; reads from file or creates new options object
         /// </summary>
-        public SDoptionsWindow(bool _A1111)
+        public SDoptionsWindow(EngineType _engineType)
         {
-            InitializeComponent();
+            InitializeComponent(); engineType = _engineType;
             numTimeOutImgGen.Maximum = 1000; numTimeOutImgGen.Minimum = 10;
             numGPUThreshold.Maximum = 100; numGPUThreshold.Minimum = 2;
             numGPUstackDepth.Maximum = 100; numGPUstackDepth.Minimum = 2;
             if (File.Exists(configFilename))
             {
                 string fileJson = File.ReadAllText(configFilename);
-                opts = JsonConvert.DeserializeObject<SDoptions>(fileJson);
+                sdOpts = JsonConvert.DeserializeObject<SDoptions>(fileJson);
             }
-            else { opts = new SDoptions(); opts.ValidateScript = true; opts.ValidateAPI = true; }
-            A1111 = _A1111;
-            if (A1111)
+            else { sdOpts = new SDoptions(); sdOpts.ValidateScript = true; sdOpts.ValidateAPI = true; }
+
+            switch (engineType)
             {
-                if (opts.ValidateAPI && opts.APIcommSD) ValidateAPI1111();
-                if (opts.ValidateScript && !opts.APIcommSD) ValidatePyScript();
-                //Title += "  (A1111/Forge mode)";
+                case EngineType.forge: Title += "  (A1111/Forge mode)";
                 tabCtrl.SelectedItem = tiForge; //tiForge.IsEnabled = true; 
-            }
-            else 
-            { 
-                //Title += "  (ComfyUI mode)";
+                    if (sdOpts.ValidateAPI) ValidateAPI1111();
+                    break;
+                case EngineType.comfy: Title += "  (ComfyUI mode)";
                 tabCtrl.SelectedItem = tiComfyUI; //tiForge.IsEnabled = false;
+                    break;
+                case EngineType.addon: // maybe later                   
+                    break;
             }
-            //tiComfyUI.IsEnabled = !tiForge.IsEnabled;
+            //tiComfyUI.IsEnabled = !tiForge.IsEnabled;           
         }
         public event Utils.LogHandler OnLog;
         protected void Log(string txt, SolidColorBrush clr = null)
@@ -98,43 +98,37 @@ namespace scripthea.engineAPI
         /// <summary>
         /// the point of the dialog, readable everywhere
         /// </summary>
-        public SDoptions opts;
-        private void Visual2opts()
-        {
-            opts.SDloc1111 = tbSDloc1111.Text;
-            opts.ValidateScript = chkValidateScript.IsChecked.Value;
-            opts.ValidateAPI = chkValidateAPI.IsChecked.Value;
-            opts.APIcommSD = rbAPIcomm.IsChecked.Value;
-            opts.closeAtEndOfScan = chkAutoCloseSession.IsChecked.Value;
-
-            opts.SDlocComfy = tbSDlocComfy.Text;
-
-            opts.measureGPUtemp = chkMeasureGPUtemp.IsChecked.Value;
-            opts.GPUtemperature = chkGPUtemperature.IsChecked.Value;
-            opts.GPUThreshold = numGPUThreshold.Value;
-            opts.GPUstackDepth = numGPUstackDepth.Value;
         
-            opts.TimeOutImgGen = numTimeOutImgGen.Value;
-            opts.autoCloseCmd = chkAutoCloseCmd.IsChecked.Value;
+        private void Visual2sdOpts()
+        {
+            sdOpts.SDloc1111 = tbSDloc1111.Text;
+            sdOpts.ValidateAPI = chkValidateAPI.IsChecked.Value;
+
+            sdOpts.SDlocComfy = tbSDlocComfy.Text;
+
+            sdOpts.measureGPUtemp = chkMeasureGPUtemp.IsChecked.Value;
+            sdOpts.GPUtemperature = chkGPUtemperature.IsChecked.Value;
+            sdOpts.GPUThreshold = numGPUThreshold.Value;
+            sdOpts.GPUstackDepth = numGPUstackDepth.Value;
+        
+            sdOpts.TimeOutImgGen = numTimeOutImgGen.Value;
+            sdOpts.autoCloseCmd = chkAutoCloseCmd.IsChecked.Value;
         }
-        private bool A1111;
+        
         public void opts2Visual()
         {
-            if (IsSDloc1111(opts.SDloc1111)) tbSDloc1111.Text = opts.SDloc1111;
-            chkValidateScript.IsChecked = opts.ValidateScript || !ValidatePyScript();
-            chkValidateAPI.IsChecked = opts.ValidateAPI || !ValidateAPI1111();
-            chkAutoCloseSession.IsChecked = opts.closeAtEndOfScan;
-            rbAPIcomm.IsChecked = opts.APIcommSD;
+            if (IsSDloc1111(sdOpts.SDloc1111)) tbSDloc1111.Text = sdOpts.SDloc1111;
+            chkValidateAPI.IsChecked = sdOpts.ValidateAPI || !ValidateAPI1111();
 
-            if (IsSDlocComfy(opts.SDlocComfy)) tbSDlocComfy.Text = opts.SDlocComfy;
+            if (IsSDlocComfy(sdOpts.SDlocComfy)) tbSDlocComfy.Text = sdOpts.SDlocComfy;
 
-            numTimeOutImgGen.Value = opts.TimeOutImgGen;
-            chkAutoCloseCmd.IsChecked = opts.autoCloseCmd;
+            numTimeOutImgGen.Value = sdOpts.TimeOutImgGen;
+            chkAutoCloseCmd.IsChecked = sdOpts.autoCloseCmd;
 
-            chkMeasureGPUtemp.IsChecked = opts.measureGPUtemp;
-            chkGPUtemperature.IsChecked = opts.GPUtemperature;
-            numGPUThreshold.Value = opts.GPUThreshold; 
-            numGPUstackDepth.Value = opts.GPUstackDepth;
+            chkMeasureGPUtemp.IsChecked = sdOpts.measureGPUtemp;
+            chkGPUtemperature.IsChecked = sdOpts.GPUtemperature;
+            numGPUThreshold.Value = sdOpts.GPUThreshold; 
+            numGPUstackDepth.Value = sdOpts.GPUstackDepth;
             chkMeasureGPUtemp_Checked(null, null);
         }
         /// <summary>
@@ -144,8 +138,8 @@ namespace scripthea.engineAPI
         /// <param name="e"></param>
         private void OKButton_Click(object sender, RoutedEventArgs e) // visual to internal 
         {
-            Visual2opts();
-            opts.save(configFilename);
+            Visual2sdOpts();
+            sdOpts.save(configFilename);
             Hide();
         }
         /// <summary>
@@ -181,28 +175,12 @@ namespace scripthea.engineAPI
             else gbSDloc1111.BorderBrush = Brushes.OrangeRed;
             return bb;
         }
-        public bool ValidatePyScript()
-        {            
-            if (!A1111 || opts.APIcommSD) return true;
-            ValidScript = false;
-            string pyScript = "prompts_from_scripthea_1_5.py";
-            string orgLoc = Path.Combine(Utils.configPath, pyScript);
-            if (!File.Exists(orgLoc)) { Log("Error[784]: file " + orgLoc + " is missing."); return false; }
-            if (!IsSDloc1111(opts.SDloc1111)) return false; string folder = Path.GetDirectoryName(opts.SDloc1111);
-            string sdLoc = Path.Combine(folder, "scripts", pyScript);
-            if (Utils.GetMD5Checksum(orgLoc) == Utils.GetMD5Checksum(sdLoc)) { ValidScript = true; return true; }
-            if (MessageBox.Show("Scripthea python script is missing (or old) from scripts folder of SD\r\r Copy <"+pyScript+"> to SD script folder?\r Yes - recommended", "",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No) return false;
-            File.Copy(orgLoc, sdLoc, true); Utils.Sleep(200);
-            ValidScript = Utils.GetMD5Checksum(orgLoc) == Utils.GetMD5Checksum(sdLoc);
-            return Convert.ToBoolean(ValidScript);
-        }
         public bool ValidateAPI1111()
         {
-            if (!A1111 || !opts.APIcommSD) return true;
+            if (engineType != EngineType.forge) return true;
             ValidAPI = false;
-            if (!IsSDloc1111(opts.SDloc1111)) return false;
-            string batLoc = opts.SDloc1111;
+            if (!IsSDloc1111(sdOpts.SDloc1111)) return false;
+            string batLoc = sdOpts.SDloc1111;
             List<string> ls = Utils.readList(batLoc, false); 
             bool found = false; int j = -1;
             for (int i = 0; i < ls.Count; i++)
@@ -233,7 +211,7 @@ namespace scripthea.engineAPI
             {
                 if (IsSDloc1111(dialog.FileName)) 
                 {
-                    tbSDloc1111.Text = dialog.FileName; opts.SDloc1111 = dialog.FileName; // ValidatePyScript();
+                    tbSDloc1111.Text = dialog.FileName; sdOpts.SDloc1111 = dialog.FileName; // ValidatePyScript();
                 }
             }
             Activate();
@@ -250,7 +228,7 @@ namespace scripthea.engineAPI
             {
                 if (IsSDlocComfy(dialog.FileName))
                 {
-                    tbSDlocComfy.Text = dialog.FileName; opts.SDloc1111 = dialog.FileName; 
+                    tbSDlocComfy.Text = dialog.FileName; sdOpts.SDloc1111 = dialog.FileName; 
                 }
             }
             Activate();
@@ -271,60 +249,12 @@ namespace scripthea.engineAPI
                 lbGPUvalueDepth.Visibility = Visibility.Collapsed; numGPUstackDepth.Visibility = Visibility.Collapsed;
             }
         }
-        private void rbAPIcomm_Checked(object sender, RoutedEventArgs e)
-        {
-            if (chkValidateAPI is null) return;
-            if (rbAPIcomm.IsChecked.Value)
-            {
-                chkValidateAPI.Foreground = Brushes.Black;
-                chkValidateScript.Foreground = Brushes.Gray;
-                chkAutoCloseSession.Foreground = Brushes.Gray;
-            }
-            else
-            {
-                chkValidateAPI.Foreground = Brushes.Gray;
-                chkValidateScript.Foreground = Brushes.Black;
-                chkAutoCloseSession.Foreground = Brushes.Black;
-            }
-        }
         private void wndSDOptions_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key.Equals(Key.F1))
             {
                 Utils.CallTheWeb("https://scripthea.com?pg=sd-api");
             }           
-        }
-    }
-
-    public class SDformat
-    {        
-        public Dictionary<string, Type> args;
-        public SDformat()
-        {
-            args = new Dictionary<string, Type>();
-            args.Add("sd_model", null);
-            args.Add("outpath_samples", typeof(string));
-            args.Add("outpath_grids", typeof(string));
-            args.Add("prompt_for_display", typeof(string));
-            args.Add("prompt", typeof(string));
-            args.Add("negative_prompt", typeof(string));
-            args.Add("styles", typeof(string));
-            args.Add("seed", typeof(int));
-            args.Add("subseed_strength", typeof(double));
-            args.Add("subseed", typeof(int));
-            args.Add("seed_resize_from_h", typeof(int));
-            args.Add("seed_resize_from_w", typeof(int));
-            args.Add("sampler_index", typeof(int));
-            args.Add("batch_size", typeof(int));
-            args.Add("n_iter", typeof(int));
-            args.Add("steps", typeof(int));
-            args.Add("cfg_scale", typeof(double));
-            args.Add("width", typeof(int));
-            args.Add("height", typeof(int));
-            args.Add("restore_faces", typeof(bool));
-            args.Add("tiling", typeof(bool));
-            args.Add("do_not_save_samples", typeof(bool));
-            args.Add("do_not_save_grid", typeof(bool));
         }
     }
 }

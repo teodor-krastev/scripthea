@@ -1,0 +1,11 @@
+## Some comments
+#{"ImageGenerator":"StableDiffusion","webui":"Addon","application":"Scripthea 2.7.2.142"}
+## If this file is not accessible, defaults are: positive,negative,width,height,sampler_name,seed,cfg,steps,denoise,model
+BoolFct={"type":"Bool","title":"Bool title"} 
+IntFct1={"type":"Int", "title":"Int title", "range":"11..55" }
+DoubleFct={"type":"Double", "title":"Double title"}
+StringFct={"type":"String", "title":"String title"} 
+FilenameFct={"type":"Filename", "title":"Filename title"}
+Test 
+MultilineFct={"type":"Multiline", "title":"Multiline title"}
+ComboFct={"type":"Combo", "title":"Combo title", "items": "item1,item2,item3,item4,item5,item6,item7"}

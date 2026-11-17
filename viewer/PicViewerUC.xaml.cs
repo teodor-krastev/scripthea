@@ -315,5 +315,9 @@ namespace scripthea.viewer
         {
             Utils.CallTheWeb("https://scripthea.com?pg=viewer");
         }
+        private void miCopyFullpath_Click(object sender, RoutedEventArgs e)
+        {
+            Clipboard.SetText(Path.Combine(iDepot.path, tbName.Text));
+        }
     }
 }

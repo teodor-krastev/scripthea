@@ -86,7 +86,7 @@ namespace scripthea.composer
         public void Finish()
         {            
             ShowMap = false; // update ModifMap;
-            System.IO.File.WriteAllText(mapFile, JsonConvert.SerializeObject(ModifMap));
+            System.IO.File.WriteAllText(mapFile, JsonConvert.SerializeObject(ModifMap, Formatting.Indented));
             mSetStack.Finish();
         }
         public event RoutedEventHandler OnChange;

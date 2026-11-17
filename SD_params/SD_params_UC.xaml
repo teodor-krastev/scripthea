@@ -1,0 +1,43 @@
+﻿<UserControl
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:scripthea.SD_params"   
+             xmlns:visualComps="clr-namespace:scripthea.visualComps"
+             x:Class="scripthea.SD_params.SD_params_UC"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="900" BorderBrush="#FFC3C3C3" BorderThickness="0,0,0,2">
+    <Grid Background="White" Margin="0,9,0,0">
+        <TabControl x:Name="tcSDparams" BorderBrush="{x:Null}">
+            <TabItem x:Name="tiForge" Header="A1111/Forge">
+                <Grid>
+                    <local:Forge_paramsUC x:Name="forge_paramsUC" Margin="0" FontFamily="Segoe UI" FontSize="13"/>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="tiComfy" Header=" ComfyUI ">
+                <Grid>
+                    <local:Comfy_paramsUC x:Name="comfy_paramsUC" Margin="0" FontFamily="Segoe UI" FontSize="13"/>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="tiAddon" Header="  Addon  ">
+                <Grid>
+                    <local:Addon_paramsUC x:Name="addon_paramsUC" Margin="0" FontFamily="Segoe UI" FontSize="13"/>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="tiWebpage" Header="Show Json">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="24"/>
+                        <RowDefinition Height="2*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="btnClear" Content="Clear" Background="#FFFEFFE2" Width="60" Click="btnClear_Click" Margin="10,0,0,0"></Button>
+                        <CheckBox Content="Visual2Prms" VerticalAlignment="Center" Margin="10,0,0,0"></CheckBox>
+                    </StackPanel>
+                    <RichTextBox x:Name="rtbShowJson" VerticalScrollBarVisibility="Visible" Margin="0,0,-0.667,0" Grid.RowSpan="2" Grid.Row="1"></RichTextBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

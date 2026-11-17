@@ -56,7 +56,7 @@ namespace scripthea.cuestuff
         {
             if (!Directory.Exists(folderPath)) return;
             ECquery ecq = GetQueryFromVisuals(); if (ecq is null) return;
-            File.WriteAllText(Path.Combine(folderPath, lastQuery), JsonConvert.SerializeObject(ecq));
+            File.WriteAllText(Path.Combine(folderPath, lastQuery), JsonConvert.SerializeObject(ecq, Formatting.Indented));
         }
         public bool CoverOn 
         { 
@@ -252,7 +252,7 @@ namespace scripthea.cuestuff
                         sw.WriteLine(prt.prompt);
                         if (prt.categories != null) 
                             if (prt.categories.Count > 0)
-                                sw.WriteLine("# "+JsonConvert.SerializeObject(prt.categories));
+                                sw.WriteLine("# "+JsonConvert.SerializeObject(prt.categories, Formatting.Indented));
                         sw.WriteLine("---");
                     }
                 }

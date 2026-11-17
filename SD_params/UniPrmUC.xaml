@@ -1,0 +1,55 @@
+﻿<UserControl x:Class="scripthea.SD_params.UniPrmUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:scripthea.SD_params" xmlns:visualComps="clr-namespace:scripthea.visualComps"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800" SizeChanged="UserControl_SizeChanged">
+    <Grid>
+        <StackPanel Margin="0,0,3.333,0">
+            <Grid x:Name="gdBool">
+                <CheckBox x:Name="chkBool" VerticalAlignment="Center" Content="Keep WxH ratio" Margin="15,7,0,0" Foreground="Navy" Checked="chkBool_Checked" Unchecked="chkBool_Checked" Height="20" ></CheckBox>
+            </Grid>
+            <Grid x:Name="gdInt">
+                <visualComps:NumericSliderUC x:Name="nsInt" Height="28" Margin="0,5"/>
+            </Grid>
+            <Grid x:Name="gdLong">
+                <StackPanel Orientation="Horizontal">
+                    <Label x:Name="lbLong" Margin="10,0,0,0" Content="Long param" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="13"></Label>
+                    <TextBox x:Name="tbLog" VerticalAlignment="Center"  Margin="5,5,0,5" FontSize="13" Height="26" TextChanged="tbString_TextChanged" MinWidth="300"/>
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="gdDouble">
+                <visualComps:DoubleSliderUC x:Name="nsDouble" Height="28" Margin="0,5"/>
+            </Grid>
+            <Grid x:Name="gdString">
+                <StackPanel Orientation="Horizontal">
+                    <Label x:Name="lbString" Margin="10,0,0,0" Content="String param" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="13"></Label>
+                    <TextBox x:Name="tbString" VerticalAlignment="Center"  Margin="5,5,0,5" FontSize="13" Height="26" TextChanged="tbString_TextChanged" MinWidth="300"/>
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="gdFilename">
+                <StackPanel Orientation="Horizontal">
+                    <Label x:Name="lbFilename" Margin="10,0,0,0" Content="Filename param" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="13"></Label>
+                    <TextBox x:Name="tbFilename" VerticalAlignment="Center"  Margin="5,5,0,5" FontSize="13" Height="26" TextChanged="tbFilename_TextChanged" MinWidth="300" />
+                    <Button x:Name="btnBrowse" Content="Browse" Height="26" Width="60" Background="#FFF7FCF8" Margin="7,0,0,0" Style="{StaticResource RoundedButtonStyle}" Click="btnBrowse_Click"></Button>
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="gdMultiline">
+                <GroupBox x:Name="gbMultiline" Header="Multiline param" Margin="5,0" HorizontalAlignment="Stretch">
+                    <Grid>
+                        <TextBox x:Name="tbMultiline" BorderBrush="{x:Null}" Margin="0,7,0,0" TextChanged="tbString_TextChanged"  AcceptsReturn="True"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinLines="2" MaxLines="10"/>
+                    </Grid>
+                </GroupBox>
+            </Grid>
+            <Grid x:Name="gdCombo">
+                <StackPanel Orientation="Horizontal" Height="35">
+                    <Label x:Name="lbCombo" Content="Combo param" Margin="10,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"></Label>
+                    <ComboBox x:Name="cbCombo" VerticalAlignment="Center" HorizontalAlignment="Left" Background="White" FontFamily="Segoe UI Semibold" Margin="10,0,0,0" Height="25" SelectionChanged="cbCombo_SelectionChanged"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>

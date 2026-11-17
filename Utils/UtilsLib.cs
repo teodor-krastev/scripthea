@@ -122,6 +122,88 @@ namespace UtilsNS
             timer = new DispatcherTimer(new TimeSpan(0, 0, 0, 0, Delay),
                 DispatcherPriority.Normal, (snd, ea) => { timer.Stop(); action(); }, Dispatcher.CurrentDispatcher);
         }
+
+        
+        public static bool WaitForFileReady(
+            string filePath,
+            int timeoutMilliseconds = 30000,
+            int pollIntervalMilliseconds = 100)
+        {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            long previousLength = -1;
+            int stableChecks = 0;
+
+            while (stopwatch.ElapsedMilliseconds < timeoutMilliseconds)
+            {
+                try
+                {
+                    if (!File.Exists(filePath))
+                    {
+                        Thread.Sleep(pollIntervalMilliseconds);
+                        continue;
+                    }
+
+                    FileInfo fileInfo = new FileInfo(filePath);
+                    long currentLength = fileInfo.Length;
+
+                    // Require the size to remain unchanged for two checks.
+                    if (currentLength > 0 && currentLength == previousLength)
+                        stableChecks++;
+                    else
+                        stableChecks = 0;
+
+                    previousLength = currentLength;
+
+                    if (stableChecks >= 2)
+                    {
+                        using (FileStream stream = new FileStream(
+                            filePath,
+                            FileMode.Open,
+                            FileAccess.Read,
+                            FileShare.None))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                catch (IOException)
+                {
+                    // ComfyUI is probably still writing or holding the file.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // File may temporarily be inaccessible.
+                }
+
+                Thread.Sleep(pollIntervalMilliseconds);
+            }
+
+            return false;
+        }
+        public static void MoveWhenReady(
+            string sourcePath,
+            string destinationPath,
+            int timeoutMilliseconds = 30000)
+        {
+            if (!WaitForFileReady(sourcePath, timeoutMilliseconds))
+            {
+                throw new TimeoutException(
+                    "The file did not become ready within the specified timeout: " +
+                    sourcePath);
+            }
+
+            string destinationDirectory = Path.GetDirectoryName(destinationPath);
+
+            if (!string.IsNullOrWhiteSpace(destinationDirectory))
+                Directory.CreateDirectory(destinationDirectory);
+
+            if (File.Exists(destinationPath))
+                File.Delete(destinationPath);
+
+            File.Move(sourcePath, destinationPath);
+        }    
+
         public static bool UrlExists(string url)
         {
             try
@@ -259,7 +341,6 @@ namespace UtilsNS
                 jObject = null;
                 return false;
             }
-
             try
             {
                 jObject = JObject.Parse(json);
@@ -270,6 +351,26 @@ namespace UtilsNS
                 jObject = null;
                 return false;
             }
+        }
+        public static bool DictionariesEqual(Dictionary<string, object> d1, Dictionary<string, object> d2, bool sameSize = true) // if sameSize is false, d1 is the scanable (bigger) one
+        {
+            if (ReferenceEquals(d1, d2)) return true;
+            if (d1 == null || d2 == null) return false;
+            if (sameSize)
+                if (d1.Count != d2.Count) return false;
+
+            foreach (var kvp in d1)
+            {
+                if (!d2.TryGetValue(kvp.Key, out object value2))  return false;
+                if (double.TryParse(Convert.ToString(kvp.Value), out double dt1) && double.TryParse(Convert.ToString(value2), out double dt2))
+                {
+                    double epsilon = 1e-6;
+                    if (Utils.InRange(dt1, dt2 - epsilon, dt2 + epsilon)) continue;
+                    else return false;
+                }
+                if (!object.Equals(kvp.Value, value2)) return false;
+            }
+            return true;
         }
         /// <summary>
         /// start batch file and when it's time to close it: 
@@ -571,10 +672,10 @@ namespace UtilsNS
             }
         }
 
-    /// <summary>
-    /// trace the program flow with this tool
-    /// </summary>
-    public static int traceMode = 3; // 0 - off; 1 - without time & file; 2 - without file; 3 - full
+        /// <summary>
+        /// trace the program flow with this tool
+        /// </summary>
+        public static int traceMode = 3; // 0 - off; 1 - without time & file; 2 - without file; 3 - full
         /// <summary>
         /// output destination
         /// if null to Console (default)
@@ -757,6 +858,33 @@ namespace UtilsNS
                   richText.ScrollToEnd(); richText.UpdateLayout();
               }));
         }
+        public static void syncLog(RichTextBox richText, string txt, SolidColorBrush clr = null)
+        {
+            if (isNull(System.Windows.Application.Current) || richText is null) return;
+            TextRange rangeOfText1 = new TextRange(richText.Document.ContentStart, richText.Document.ContentEnd);
+            string tx = rangeOfText1.Text;
+            int len = tx.Length; int maxLen = 10000; // the number of chars kept
+            if (len > (2 * maxLen)) // when it exceeds twice the maxLen
+            {
+                tx = tx.Substring(maxLen);
+                var paragraph = new Paragraph();
+                paragraph.Inlines.Add(new Run(tx));
+                richText.Document.Blocks.Clear();
+                richText.Document.Blocks.Add(paragraph);
+            }
+            rangeOfText1 = new TextRange(richText.Document.ContentEnd, richText.Document.ContentEnd);
+            rangeOfText1.Text = Utils.RemoveLineEndings(txt) + "\r"; //Environment.NewLine;
+            SolidColorBrush clr1 = System.Windows.Media.Brushes.Black; // default
+            if (isNull(clr))
+            {
+                if (txt.StartsWith("Err")) clr1 = System.Windows.Media.Brushes.Red;
+                if (txt.StartsWith("War")) clr1 = System.Windows.Media.Brushes.Tomato;
+            }
+            else clr1 = clr;
+            rangeOfText1.ApplyPropertyValue(TextElement.ForegroundProperty, clr1);
+            richText.ScrollToEnd(); richText.UpdateLayout();
+        }
+
         public static void log(RichTextBox richText, List<string> txt, SolidColorBrush clr = null)
         {
             foreach (string tx in txt) log(richText, tx, clr);
@@ -1000,13 +1128,21 @@ namespace UtilsNS
             if (end == "") return (text.Substring(p1));
             else return text.Substring(p1, p2 - p1);
         }
-        public static string skimRem(string line)
+        public static string skimRem(string line, bool firstOnly = false)
         {
             if (isNull(line)) return line;
             string rslt = line;
             int found = line.IndexOf("#");
-            if (found > -1)
-                rslt = line.Substring(0, found);
+            if (firstOnly)
+            {
+                if (line.StartsWith("#"))
+                    return "";
+            }
+            else
+            {
+                if (found > -1)
+                    rslt = line.Substring(0, found);
+            }
             return rslt;
         }
         public static List<string> skimRem(List<string> text)

@@ -105,7 +105,6 @@ namespace scripthea.engineAPI
         {
             Console.WriteLine(txt);
         }
-
         public JObject ParseToJson(string input)
         {
             try
@@ -163,7 +162,6 @@ namespace scripthea.engineAPI
                 }
                 catch (Exception ex) { Console.WriteLine("Error in workflow json: " + KSampler); } 
             }
-
             log("JSON parsed.");
             int expectedNodes = workflowJson.Count;
             string id = Guid.NewGuid().ToString(); 
@@ -193,7 +191,7 @@ namespace scripthea.engineAPI
             }
             try
             {
-                string wf = JsonConvert.SerializeObject(workflowJson);
+                string wf = JsonConvert.SerializeObject(workflowJson, Formatting.Indented);
                 workflow = $"{{\"prompt\": {wf}, \"client_id\": \"{id}\"}}";
 
                 JObject promptResult = await NetworkUtils.PostJSONString(httpClient, $"http://{serverAddress}/prompt", workflow, interrupt);
@@ -311,24 +309,7 @@ namespace scripthea.engineAPI
             }
         }
     }
+    ///////////////////////////////////////////////////////////////////////
     
 }
-/*foreach (Image image in await GetAllImagesForHistory(, interrupt))
-{
-    if (Program.ServerSettings.AddDebugData)
-    {
-        user_input.ExtraMeta["debug_backend"] = new JObject()
-        {
-            ["backend_type"] = BackendData.BackType.Name,
-            ["backend_id"] = BackendData.ID,
-            ["debug_internal_prompt"] = user_input.Get(T2IParamTypes.Prompt),
-            ["backend_usages"] = BackendData.Usages,
-            ["comfy_output_history_prompt_id"] = promptId
-        };
-    }
-    takeOutput(new T2IEngine.ImageOutput() { Img = image, IsReal = true, GenTimeMS = firstStep == 0 ? -1 : (Environment.TickCount64 - firstStep) }); "status": {\r\n      "status_str": "success",\r\n      "completed": true,
-{{\r\n  "523e41ea-08b5-4d42-9e8f-5446ffd27422": {\r\n    "prompt": [\r\n      1,\r\n      "523e41ea-08b5-4d42-9e8f-5446ffd27422",\r\n      {\r\n        "3": {\r\n          "inputs": {\r\n            "seed": 789561352176156,\r\n            "steps": 21,\r\n            "cfg": 6.7,\r\n            "sampler_name": "dpmpp_3m_sde",\r\n            "scheduler": "karras",\r\n            "denoise": 1.0,\r\n            "model": [\r\n              "4",\r\n              0\r\n            ],\r\n            "positive": [\r\n              "6",\r\n              0\r\n            ],\r\n            "negative": [\r\n              "7",\r\n              0\r\n            ],\r\n            "latent_image": [\r\n              "5",\r\n              0\r\n            ]\r\n          },\r\n          "class_type": "KSampler",\r\n          "_meta": {\r\n            "title": "KSampler"\r\n          }\r\n        },\r\n        "4": {\r\n          "inputs": {\r\n            "ckpt_name": "sd_xl_base_1.0.safetensors"\r\n          },\r\n          "class_type": "CheckpointLoaderSimple",\r\n          "_meta": {\r\n            "title": "Load Checkpoint"\r\n          }\r\n        },\r\n        "5": {\r\n          "inputs": {\r\n            "width": 2000,\r\n            "height": 694,\r\n            "batch_size": 1\r\n          },\r\n          "class_type": "EmptyLatentImage",\r\n          "_meta": {\r\n            "title": "Empty Latent Image"\r\n          }\r\n        },\r\n        "6": {\r\n          "inputs": {\r\n            "text": "(beautiful woman:1.3) sitting on a desk in a nice restaurant with a (glass of wine and plate with salat:0.9), (candlelight dinner atmosphere:1.1), (wearing a red evening dress:1.2), dimmed lighting, cinema, high detail",\r\n            "clip": [\r\n              "4",\r\n              1\r\n            ]\r\n          },\r\n          "class_type": "CLIPTextEncode",\r\n          "_meta": {\r\n            "title": "CLIP Text Encode (Prompt)"\r\n          }\r\n        },\r\n        "7": {\r\n          "inputs": {\r\n            "text": "text, watermark",\r\n            "clip": [\r\n              "4",\r\n              1\r\n            ]\r\n          },\r\n          "class_type": "CLIPTextEncode",\r\n          "_meta": {\r\n            "title": "CLIP Text Encode (Prompt)"\r\n          }\r\n        },\r\n        "8": {\r\n          "inputs": {\r\n            "samples": [\r\n              "3",\r\n              0\r\n            ],\r\n            "vae": [\r\n              "4",\r\n              2\r\n            ]\r\n          },\r\n          "class_type": "VAEDecode",\r\n          "_meta": {\r\n            "title": "VAE Decode"\r\n          }\r\n        },\r\n        "9": {\r\n          "inputs": {\r\n            "filename_prefix": "ComfyUI",\r\n            "images": [\r\n              "8",\r\n              0\r\n            ]\r\n          },\r\n          "class_type": "SaveImage",\r\n          "_meta": {\r\n            "title": "Save Image"\r\n          }\r\n        }\r\n      },\r\n      {\r\n        "client_id": "1db76dc3-fa13-48df-a94f-36b21e90fca4"\r\n      },\r\n      [\r\n        "9"\r\n      ]\r\n    ],\r\n    "outputs": {\r\n      "9": {\r\n        "images": [\r\n          {\r\n            "filename": "ComfyUI_00158_.png",\r\n            "subfolder": "",\r\n            "type": "output"\r\n          }\r\n        ]\r\n      }\r\n    },\r\n    "status": {\r\n      "status_str": "success",\r\n      "completed": true,\r\n      "messages": [\r\n        [\r\n          "execution_start",\r\n          {\r\n            "prompt_id": "523e41ea-08b5-4d42-9e8f-5446ffd27422"\r\n          }\r\n        ],\r\n        [\r\n          "execution_cached",\r\n          {\r\n            "nodes": [\r\n              "6",\r\n              "7",\r\n              "4",\r\n              "5"\r\n            ],\r\n            "prompt_id": "523e41ea-08b5-4d42-9e8f-5446ffd27422"\r
-
-}  */
-
 

@@ -16,6 +16,7 @@ namespace scripthea.options
 {
     public enum TripleReply { yes, ask, no }
     public enum InstallStages { unknown, first, second, regular }
+    public enum EngineType { forge, comfy, addon, unknown}
     public class Options
     {
         public delegate bool SemanticHandler();
@@ -30,6 +31,7 @@ namespace scripthea.options
             if (general is null) general = new General();
             if (layout is null) layout = new Layout();
             if (composer is null) composer = new Composer();
+            if (engine is null) engine = new Engine();
             if (llm is null) llm = new LLM();
             if (style is null) style= new StyleCreator();
             if (viewer is null) viewer = new Viewer();
@@ -43,9 +45,6 @@ namespace scripthea.options
             public bool UpdateCheck;  
             public int LastUpdateCheck;
             public string NewVersion;
-            public string LastSDsetting;
-            public bool AutoRefreshSDsetting;
-            public string ComfyTemplate; // in config dir
             [JsonIgnore]
             public bool debug { get { return Utils.isInVisualStudio && Utils.localConfig; } }
             [JsonIgnore]
@@ -78,6 +77,43 @@ namespace scripthea.options
             public int LogColWidth;
             public bool LogColWaveSplit;
         }
+        public enum InitStageSet { loading, closing, idle, reconfig } // reconfig is for changing the enginge
+        public Engine engine;
+        public class Engine
+        {
+            public string LastForgeSetting;
+            public bool AutoRefreshForgeSetting;
+
+            public string LastComfySetting;
+            public bool AutoRefreshComfySetting;
+            public string ComfyTemplate; // in comfy-templates dir
+
+            public string LastAddonSetting;
+            public bool AutoRefreshAddonSetting;
+            // API
+            public string API; // from combo-box items 
+            public EngineType GetEngineType(string engineTypeStr)
+            {
+                if (engineTypeStr.StartsWith("SD-A1111")) return EngineType.forge;
+                if (engineTypeStr.StartsWith("SD-Comfy")) return EngineType.comfy;
+                if (engineTypeStr.StartsWith("Addon")) return EngineType.addon;
+                return EngineType.unknown;
+            }
+            [JsonIgnore]
+            public bool A1111 { get => engineType.Equals(EngineType.forge); } 
+            [JsonIgnore]
+            public bool Comfy { get => engineType.Equals(EngineType.comfy); }
+            [JsonIgnore]
+            public string ComfyTemplateFolder { get => Path.Combine(Utils.configPath, "comfy-templates"); }
+            [JsonIgnore]
+            public bool Addon { get => engineType.Equals(EngineType.addon); }
+            public EngineType engineType
+            {
+                get => GetEngineType(API);  
+            }
+            [JsonIgnore]
+            public InitStageSet InitStage;
+        }
         public enum SingleAutoSet { both, cue, modif, none }
         public Composer composer;
         public class Composer
@@ -97,14 +133,6 @@ namespace scripthea.options
             public string StartupImageDepotFolder;
             // Fashioning
             public int FashionMode;
-            // API
-            public string API; // from combo-box items
-            [JsonIgnore]
-            public bool A1111 { get => API.StartsWith("SD-A1111"); } 
-            [JsonIgnore]
-            public bool Comfy { get => API.StartsWith("SD-Comfy"); }
-            [JsonIgnore]
-            public string ComfyTemplates { get => Path.Combine(Utils.configPath, "comfy-templates"); }
             public int SessionSpan; // in min
             public System.Windows.Media.Brush HelpBrush() 
             { 

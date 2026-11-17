@@ -1,1 +1,20 @@
-{"sjlFlag":true,"SegmentFlag":false,"SegmentFrom":6,"SegmentTo":200,"WordsFlag":true,"WordsMin":20,"WordsMax":60,"CatFlag":true,"categories":[2,3],"CatThreshold":46,"Pattern":"","Way2Match":0,"SemanticBest":100,"RandomSampleFlag":true,"RandomSampleSize":300}
+{
+  "sjlFlag": true,
+  "SegmentFlag": false,
+  "SegmentFrom": 6,
+  "SegmentTo": 200,
+  "WordsFlag": true,
+  "WordsMin": 20,
+  "WordsMax": 60,
+  "CatFlag": true,
+  "categories": [
+    2,
+    3
+  ],
+  "CatThreshold": 46,
+  "Pattern": "",
+  "Way2Match": 0,
+  "SemanticBest": 100,
+  "RandomSampleFlag": true,
+  "RandomSampleSize": 300
+}

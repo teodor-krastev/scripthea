@@ -1,0 +1,9 @@
+seed=766845487573827
+steps=8
+cfg=1.0
+sampler_name=euler
+scheduler=simple
+denoise=1.0
+model=krea2_turbo_fp8_scaled.safetensors
+width=1024
+height=1024

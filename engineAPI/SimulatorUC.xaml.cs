@@ -19,6 +19,7 @@ using scripthea.master;
 using scripthea.viewer;
 using scripthea.options;
 using UtilsNS;
+using scripthea.SD_params;
 
 namespace scripthea.engineAPI
 {
@@ -49,24 +50,28 @@ namespace scripthea.engineAPI
             InitializeComponent();
             opts = new Dictionary<string, string>();                    
         }
-        public Dictionary<string, string> opts { get; set; } 
+        private Options optsRef;
+        public Dictionary<string, string> opts { get; set; }
+        public SD_params_UC sd_params { get; set; }
+        public Dictionary<string, object> vSetting { get => sd_params.vPrms; }
 
-        public void Init(ref Options _opts) { }
+        public void Init(ref Options _opts, ref SD_params_UC _sd_params) { optsRef = _opts; sd_params = _sd_params; }
         public void Finish() { }
         public void Broadcast(string msg)
         {
-
         }
         public event Utils.LogHandler OnLog;
         protected void Log(string txt, SolidColorBrush clr = null)
         {
             if (OnLog != null) OnLog(txt, clr);
         }
-        public event APIparamsHandler APIparamsEvent;
+        public event PossibleParamsHandler PossibleParamsEvent;        
+        public event ActivateHandler ActivateEvent;
+        public string APIaddress { get => ""; }
         public bool isDocked { get { return false; } }
         public UserControl userControl { get { return this as UserControl; } }
         public bool isEnabled { get { return true; } }
-        public bool GenerateImage(string prompt, string imageDepotFolder, ref ImageInfo ii)
+        public bool GenerateImage(string prompt, string imageDepotFolder, Dictionary<string, object> apIn, ref ImageInfo ii)
         {
             if (Directory.Exists(imageDepotFolder)) opts["IDfolder"] = imageDepotFolder;
             else opts["IDfolder"] = SctUtils.defaultImageDepot;

@@ -1,0 +1,247 @@
+prompt={"29": {"inputs": {"filename_prefix": "Krea2_turbo", "images": ["30:8", 0]}, "class_type": "SaveImage", "_meta": {"title": "Save Image"}}, "49": {"inputs": {"aspect_ratio": "1:1 (Square)", "megapixels": 1.0, "multiple": 8}, "class_type": "ResolutionSelector", "_meta": {"title": "Resolution Selector"}}, "30:6": {"inputs": {"text": ["30:28", 0], "clip": ["30:11", 0]}, "class_type": "CLIPTextEncode", "_meta": {"title": "CLIP Text Encode (Prompt)"}}, "30:5": {"inputs": {"width": ["49", 0], "height": ["49", 1], "batch_size": 1}, "class_type": "EmptyLatentImage", "_meta": {"title": "Empty Latent Image"}}, "30:3": {"inputs": {"seed": 791761218578771, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0, "model": ["30:22", 0], "positive": ["30:6", 0], "negative": ["30:13", 0], "latent_image": ["30:5", 0]}, "class_type": "KSampler", "_meta": {"title": "KSampler"}}, "30:8": {"inputs": {"samples": ["30:3", 0], "vae": ["30:12", 0]}, "class_type": "VAEDecode", "_meta": {"title": "VAE Decode"}}, "30:10": {"inputs": {"unet_name": "krea2_turbo_fp8_scaled.safetensors", "weight_dtype": "default"}, "class_type": "UNETLoader", "_meta": {"title": "Load Diffusion Model"}}, "30:11": {"inputs": {"clip_name": "qwen3vl_4b_fp8_scaled.safetensors", "type": "krea2", "device": "default"}, "class_type": "CLIPLoader", "_meta": {"title": "Load CLIP"}}, "30:12": {"inputs": {"vae_name": "qwen_image_vae.safetensors"}, "class_type": "VAELoader", "_meta": {"title": "Load VAE"}}, "30:13": {"inputs": {"conditioning": ["30:6", 0]}, "class_type": "ConditioningZeroOut", "_meta": {"title": "ConditioningZeroOut"}}, "30:15": {"inputs": {"lora_name": "krea2_darkbrush.safetensors", "strength_model": 0.8, "model": ["30:10", 0]}, "class_type": "LoraLoaderModelOnly", "_meta": {"title": "Load LoRA"}}, "30:16": {"inputs": {"prompt": ["30:17", 0], "max_length": 512, "sampling_mode": "on", "sampling_mode.temperature": 0.7, "sampling_mode.top_k": 64, "sampling_mode.top_p": 0.95, "sampling_mode.min_p": 0.05, "sampling_mode.repetition_penalty": 1.05, "sampling_mode.seed": 0, "sampling_mode.presence_penalty": 0.0, "thinking": true, "use_default_template": true, "clip": ["30:11", 0]}, "class_type": "TextGenerate", "_meta": {"title": "Generate Text"}}, "30:17": {"inputs": {"string_a": ["30:18", 0], "string_b": ["30:19", 0], "delimiter": ""}, "class_type": "StringConcatenate", "_meta": {"title": "Concatenate Text"}}, "30:18": {"inputs": {"value": "You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.\n\nThink step by step about the request before writing the answer:\n- What is the subject and mood?\n- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the caption.\n- What composition, framing, and grounded details will help the text-to-image model?\n\nThen output a single expanded prompt paragraph.\n\nFollow these rules strictly:\n1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.\n2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.\n3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.\n4. **Text Rendering:** If the user requests visible text, quotes, labels, or typography, specify the exact text clearly and wrap requested words in quotes.\n5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports them.\n6. **Structure:** Write one cohesive paragraph after the thinking block. No bullets, JSON, or markdown.\n7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding \u2014 preserve their phrasing and direction.\n8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.\n9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. \"photo of\", \"photograph of\", \"illustration of\", \"painting of\", \"sketch of\", \"3D render of\"), honor it. Do not pivot to a different medium to avoid difficulty \u2014 match the user's stated intent.\n\nUser's Input:\n\n"}, "class_type": "PrimitiveStringMultiline", "_meta": {"title": "Text String (System Prompt)"}}, "30:19": {"inputs": {"value": "Falling leaves are the song I dance to in the woodland, the trees caught between beauty and solemn earthy tones. The air has a leaf loam tincture that is absent at other times, giving lady autumn a perfume of her own.  ; impressionism ; simplicity ; Pierre-Auguste Renoir"}, "class_type": "PrimitiveStringMultiline", "_meta": {"title": "Text String (User Prompt)"}}, "30:20": {"inputs": {"source": ["30:21", 0]}, "class_type": "PreviewAny", "_meta": {"title": "Preview as Text"}}, "30:21": {"inputs": {"switch": ["30:24", 0], "on_false": ["30:19", 0], "on_true": ["30:16", 0]}, "class_type": "ComfySwitchNode", "_meta": {"title": "Switch"}}, "30:22": {"inputs": {"switch": ["30:23", 0], "on_false": ["30:10", 0], "on_true": ["30:15", 0]}, "class_type": "ComfySwitchNode", "_meta": {"title": "Switch (Model)"}}, "30:23": {"inputs": {"value": false}, "class_type": "PrimitiveBoolean", "_meta": {"title": "Boolean (Enable LoRA?)"}}, "30:24": {"inputs": {"value": true}, "class_type": "PrimitiveBoolean", "_meta": {"title": "Boolean (Refine Prompt?)"}}, "30:27": {"inputs": {"string_a": ["30:20", 0], "string_b": "muted minimalist sketch style", "delimiter": ", "}, "class_type": "StringConcatenate", "_meta": {"title": "Concatenate Text (LoRA Trigger Word)"}}, "30:28": {"inputs": {"switch": ["30:23", 0], "on_false": ["30:20", 0], "on_true": ["30:27", 0]}, "class_type": "ComfySwitchNode", "_meta": {"title": "Switch"}}}
+prompt.29.inputs.filename_prefix=Krea2_turbo
+prompt.29.inputs.images[0]=30:8
+prompt.29.inputs.images[1]=0
+prompt.29.class_type=SaveImage
+prompt.29._meta.title=Save Image
+prompt.49.inputs.aspect_ratio=1:1 (Square)
+prompt.49.inputs.megapixels=1.0
+prompt.49.inputs.multiple=8
+prompt.49.class_type=ResolutionSelector
+prompt.49._meta.title=Resolution Selector
+prompt.30:6.inputs.text[0]=30:28
+prompt.30:6.inputs.text[1]=0
+prompt.30:6.inputs.clip[0]=30:11
+prompt.30:6.inputs.clip[1]=0
+prompt.30:6.class_type=CLIPTextEncode
+prompt.30:6._meta.title=CLIP Text Encode (Prompt)
+prompt.30:5.inputs.width[0]=49
+prompt.30:5.inputs.width[1]=0
+prompt.30:5.inputs.height[0]=49
+prompt.30:5.inputs.height[1]=1
+prompt.30:5.inputs.batch_size=1
+prompt.30:5.class_type=EmptyLatentImage
+prompt.30:5._meta.title=Empty Latent Image
+prompt.30:3.inputs.seed=791761218578771
+prompt.30:3.inputs.steps=8
+prompt.30:3.inputs.cfg=1.0
+prompt.30:3.inputs.sampler_name=euler
+prompt.30:3.inputs.scheduler=simple
+prompt.30:3.inputs.denoise=1.0
+prompt.30:3.inputs.model[0]=30:22
+prompt.30:3.inputs.model[1]=0
+prompt.30:3.inputs.positive[0]=30:6
+prompt.30:3.inputs.positive[1]=0
+prompt.30:3.inputs.negative[0]=30:13
+prompt.30:3.inputs.negative[1]=0
+prompt.30:3.inputs.latent_image[0]=30:5
+prompt.30:3.inputs.latent_image[1]=0
+prompt.30:3.class_type=KSampler
+prompt.30:3._meta.title=KSampler
+prompt.30:8.inputs.samples[0]=30:3
+prompt.30:8.inputs.samples[1]=0
+prompt.30:8.inputs.vae[0]=30:12
+prompt.30:8.inputs.vae[1]=0
+prompt.30:8.class_type=VAEDecode
+prompt.30:8._meta.title=VAE Decode
+prompt.30:10.inputs.unet_name=krea2_turbo_fp8_scaled.safetensors
+prompt.30:10.inputs.weight_dtype=default
+prompt.30:10.class_type=UNETLoader
+prompt.30:10._meta.title=Load Diffusion Model
+prompt.30:11.inputs.clip_name=qwen3vl_4b_fp8_scaled.safetensors
+prompt.30:11.inputs.type=krea2
+prompt.30:11.inputs.device=default
+prompt.30:11.class_type=CLIPLoader
+prompt.30:11._meta.title=Load CLIP
+prompt.30:12.inputs.vae_name=qwen_image_vae.safetensors
+prompt.30:12.class_type=VAELoader
+prompt.30:12._meta.title=Load VAE
+prompt.30:13.inputs.conditioning[0]=30:6
+prompt.30:13.inputs.conditioning[1]=0
+prompt.30:13.class_type=ConditioningZeroOut
+prompt.30:13._meta.title=ConditioningZeroOut
+prompt.30:15.inputs.lora_name=krea2_darkbrush.safetensors
+prompt.30:15.inputs.strength_model=0.8
+prompt.30:15.inputs.model[0]=30:10
+prompt.30:15.inputs.model[1]=0
+prompt.30:15.class_type=LoraLoaderModelOnly
+prompt.30:15._meta.title=Load LoRA
+prompt.30:16.inputs.prompt[0]=30:17
+prompt.30:16.inputs.prompt[1]=0
+prompt.30:16.inputs.max_length=512
+prompt.30:16.inputs.sampling_mode=on
+prompt.30:16.inputs.sampling_mode.temperature=0.7
+prompt.30:16.inputs.sampling_mode.top_k=64
+prompt.30:16.inputs.sampling_mode.top_p=0.95
+prompt.30:16.inputs.sampling_mode.min_p=0.05
+prompt.30:16.inputs.sampling_mode.repetition_penalty=1.05
+prompt.30:16.inputs.sampling_mode.seed=0
+prompt.30:16.inputs.sampling_mode.presence_penalty=0.0
+prompt.30:16.inputs.thinking=true
+prompt.30:16.inputs.use_default_template=true
+prompt.30:16.inputs.clip[0]=30:11
+prompt.30:16.inputs.clip[1]=0
+prompt.30:16.class_type=TextGenerate
+prompt.30:16._meta.title=Generate Text
+prompt.30:17.inputs.string_a[0]=30:18
+prompt.30:17.inputs.string_a[1]=0
+prompt.30:17.inputs.string_b[0]=30:19
+prompt.30:17.inputs.string_b[1]=0
+prompt.30:17.inputs.delimiter=
+prompt.30:17.class_type=StringConcatenate
+prompt.30:17._meta.title=Concatenate Text
+prompt.30:18.inputs.value=You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.
+
+Think step by step about the request before writing the answer:
+- What is the subject and mood?
+- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the caption.
+- What composition, framing, and grounded details will help the text-to-image model?
+
+Then output a single expanded prompt paragraph.
+
+Follow these rules strictly:
+1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.
+2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.
+3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.
+4. **Text Rendering:** If the user requests visible text, quotes, labels, or typography, specify the exact text clearly and wrap requested words in quotes.
+5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports them.
+6. **Structure:** Write one cohesive paragraph after the thinking block. No bullets, JSON, or markdown.
+7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding — preserve their phrasing and direction.
+8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.
+9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. "photo of", "photograph of", "illustration of", "painting of", "sketch of", "3D render of"), honor it. Do not pivot to a different medium to avoid difficulty — match the user's stated intent.
+
+User's Input:
+
+
+prompt.30:18.class_type=PrimitiveStringMultiline
+prompt.30:18._meta.title=Text String (System Prompt)
+prompt.30:19.inputs.value=Falling leaves are the song I dance to in the woodland, the trees caught between beauty and solemn earthy tones. The air has a leaf loam tincture that is absent at other times, giving lady autumn a perfume of her own.  ; impressionism ; simplicity ; Pierre-Auguste Renoir
+prompt.30:19.class_type=PrimitiveStringMultiline
+prompt.30:19._meta.title=Text String (User Prompt)
+prompt.30:20.inputs.source[0]=30:21
+prompt.30:20.inputs.source[1]=0
+prompt.30:20.class_type=PreviewAny
+prompt.30:20._meta.title=Preview as Text
+prompt.30:21.inputs.switch[0]=30:24
+prompt.30:21.inputs.switch[1]=0
+prompt.30:21.inputs.on_false[0]=30:19
+prompt.30:21.inputs.on_false[1]=0
+prompt.30:21.inputs.on_true[0]=30:16
+prompt.30:21.inputs.on_true[1]=0
+prompt.30:21.class_type=ComfySwitchNode
+prompt.30:21._meta.title=Switch
+prompt.30:22.inputs.switch[0]=30:23
+prompt.30:22.inputs.switch[1]=0
+prompt.30:22.inputs.on_false[0]=30:10
+prompt.30:22.inputs.on_false[1]=0
+prompt.30:22.inputs.on_true[0]=30:15
+prompt.30:22.inputs.on_true[1]=0
+prompt.30:22.class_type=ComfySwitchNode
+prompt.30:22._meta.title=Switch (Model)
+prompt.30:23.inputs.value=false
+prompt.30:23.class_type=PrimitiveBoolean
+prompt.30:23._meta.title=Boolean (Enable LoRA?)
+prompt.30:24.inputs.value=true
+prompt.30:24.class_type=PrimitiveBoolean
+prompt.30:24._meta.title=Boolean (Refine Prompt?)
+prompt.30:27.inputs.string_a[0]=30:20
+prompt.30:27.inputs.string_a[1]=0
+prompt.30:27.inputs.string_b=muted minimalist sketch style
+prompt.30:27.inputs.delimiter=, 
+prompt.30:27.class_type=StringConcatenate
+prompt.30:27._meta.title=Concatenate Text (LoRA Trigger Word)
+prompt.30:28.inputs.switch[0]=30:23
+prompt.30:28.inputs.switch[1]=0
+prompt.30:28.inputs.on_false[0]=30:20
+prompt.30:28.inputs.on_false[1]=0
+prompt.30:28.inputs.on_true[0]=30:27
+prompt.30:28.inputs.on_true[1]=0
+prompt.30:28.class_type=ComfySwitchNode
+prompt.30:28._meta.title=Switch
+SaveImage[29].filename_prefix=Krea2_turbo
+SaveImage[29].images=["30:8",0]
+ResolutionSelector[49].aspect_ratio=1:1 (Square)
+ResolutionSelector[49].megapixels=1.0
+ResolutionSelector[49].multiple=8
+CLIPTextEncode[30:6].text=["30:28",0]
+CLIPTextEncode[30:6].clip=["30:11",0]
+EmptyLatentImage[30:5].width=["49",0]
+EmptyLatentImage[30:5].height=["49",1]
+EmptyLatentImage[30:5].batch_size=1
+KSampler[30:3].seed=791761218578771
+KSampler[30:3].steps=8
+KSampler[30:3].cfg=1.0
+KSampler[30:3].sampler_name=euler
+KSampler[30:3].scheduler=simple
+KSampler[30:3].denoise=1.0
+KSampler[30:3].model=["30:22",0]
+KSampler[30:3].positive=["30:6",0]
+KSampler[30:3].negative=["30:13",0]
+KSampler[30:3].latent_image=["30:5",0]
+VAEDecode[30:8].samples=["30:3",0]
+VAEDecode[30:8].vae=["30:12",0]
+UNETLoader[30:10].unet_name=krea2_turbo_fp8_scaled.safetensors
+UNETLoader[30:10].weight_dtype=default
+CLIPLoader[30:11].clip_name=qwen3vl_4b_fp8_scaled.safetensors
+CLIPLoader[30:11].type=krea2
+CLIPLoader[30:11].device=default
+VAELoader[30:12].vae_name=qwen_image_vae.safetensors
+ConditioningZeroOut[30:13].conditioning=["30:6",0]
+LoraLoaderModelOnly[30:15].lora_name=krea2_darkbrush.safetensors
+LoraLoaderModelOnly[30:15].strength_model=0.8
+LoraLoaderModelOnly[30:15].model=["30:10",0]
+TextGenerate[30:16].prompt=["30:17",0]
+TextGenerate[30:16].max_length=512
+TextGenerate[30:16].sampling_mode=on
+TextGenerate[30:16].sampling_mode.temperature=0.7
+TextGenerate[30:16].sampling_mode.top_k=64
+TextGenerate[30:16].sampling_mode.top_p=0.95
+TextGenerate[30:16].sampling_mode.min_p=0.05
+TextGenerate[30:16].sampling_mode.repetition_penalty=1.05
+TextGenerate[30:16].sampling_mode.seed=0
+TextGenerate[30:16].sampling_mode.presence_penalty=0.0
+TextGenerate[30:16].thinking=true
+TextGenerate[30:16].use_default_template=true
+TextGenerate[30:16].clip=["30:11",0]
+StringConcatenate[30:17].string_a=["30:18",0]
+StringConcatenate[30:17].string_b=["30:19",0]
+StringConcatenate[30:17].delimiter=
+PrimitiveStringMultiline[30:18].value=You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.
+
+Think step by step about the request before writing the answer:
+- What is the subject and mood?
+- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the caption.
+- What composition, framing, and grounded details will help the text-to-image model?
+
+Then output a single expanded prompt paragraph.
+
+Follow these rules strictly:
+1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.
+2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.
+3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.
+4. **Text Rendering:** If the user requests visible text, quotes, labels, or typography, specify the exact text clearly and wrap requested words in quotes.
+5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports them.
+6. **Structure:** Write one cohesive paragraph after the thinking block. No bullets, JSON, or markdown.
+7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding — preserve their phrasing and direction.
+8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.
+9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. "photo of", "photograph of", "illustration of", "painting of", "sketch of", "3D render of"), honor it. Do not pivot to a different medium to avoid difficulty — match the user's stated intent.
+
+User's Input:
+
+
+PrimitiveStringMultiline[30:19].value=Falling leaves are the song I dance to in the woodland, the trees caught between beauty and solemn earthy tones. The air has a leaf loam tincture that is absent at other times, giving lady autumn a perfume of her own.  ; impressionism ; simplicity ; Pierre-Auguste Renoir
+PreviewAny[30:20].source=["30:21",0]
+ComfySwitchNode[30:21].switch=["30:24",0]
+ComfySwitchNode[30:21].on_false=["30:19",0]
+ComfySwitchNode[30:21].on_true=["30:16",0]
+ComfySwitchNode[30:22].switch=["30:23",0]
+ComfySwitchNode[30:22].on_false=["30:10",0]
+ComfySwitchNode[30:22].on_true=["30:15",0]
+PrimitiveBoolean[30:23].value=false
+PrimitiveBoolean[30:24].value=true
+StringConcatenate[30:27].string_a=["30:20",0]
+StringConcatenate[30:27].string_b=muted minimalist sketch style
+StringConcatenate[30:27].delimiter=, 
+ComfySwitchNode[30:28].switch=["30:23",0]
+ComfySwitchNode[30:28].on_false=["30:20",0]
+ComfySwitchNode[30:28].on_true=["30:27",0]

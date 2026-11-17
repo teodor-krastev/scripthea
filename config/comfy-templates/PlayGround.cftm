@@ -1,0 +1,137 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "playground-v2.5-1024px-aesthetic.fp16.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+
+  "2": {
+    "inputs": {
+      "text": $positive$,
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+
+  "3": {
+    "inputs": {
+      "text": $negative$,
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)"
+    }
+  },
+
+  "4": {
+    "inputs": {
+      "width": $width$,
+      "height": $height$,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+
+  "5": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "sampling": "edm_playground_v2.5",
+      "sigma_max": 120.0,
+      "sigma_min": 0.002
+    },
+    "class_type": "ModelSamplingContinuousEDM",
+    "_meta": {
+      "title": "Model Sampling Continuous EDM"
+    }
+  },
+
+  "6": {
+    "inputs": {     
+      "seed": $seed$,
+      "steps": $steps$,
+      "cfg": $cfg$,
+      "sampler_name": $sampler_name$,
+      "scheduler": "normal",
+      "denoise": 1,
+
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+
+  "7": {
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+
+  "8": {
+    "inputs": {
+      "filename_prefix": "PlaygroundV25",
+      "images": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}
+
+
+
+
+
+
+

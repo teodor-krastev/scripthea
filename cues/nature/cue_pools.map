@@ -1,1 +1,19 @@
-[{"leaves":true,"trees":true,"fields":true,"mountain":true,"flowers":true,"clouds":true,"river":true,"wild":true},{"snow":true,"riverside":true,"sun":true,"moon":true,"fire":true}]
+[
+  {
+    "river": true,
+    "clouds": true,
+    "leaves": true,
+    "trees": true,
+    "fields": true,
+    "mountain": true,
+    "wild": true,
+    "snow": true,
+    "sun": true
+  },
+  {
+    "riverside": true,
+    "moon": true,
+    "fire": true,
+    "flowers": true
+  }
+]

@@ -1,0 +1,48 @@
+﻿<UserControl x:Class="scripthea.SD_params.EditCftmUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:scripthea.SD_params"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800" FontSize="13">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="643*"/>
+            <ColumnDefinition Width="200" MaxWidth="300" MinWidth="100"/>
+        </Grid.ColumnDefinitions>
+        <RichTextBox x:Name="rtbCftm" Margin="0" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Auto" IsInactiveSelectionHighlightEnabled="True" SelectionBrush="Gold">
+            <FlowDocument PageWidth="1000">
+                <Paragraph>
+                    <Run Text="RichTextBox"/>
+                </Paragraph>
+            </FlowDocument>
+        </RichTextBox>
+        <Grid Grid.Column="1" Margin="3,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="367*"/>
+                <RowDefinition Height="95"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="tbDeclared" Text="Declared factors" HorizontalAlignment="Center"></TextBlock>
+                <ListBox x:Name="lbDeclared"></ListBox>
+                <TextBlock x:Name="tbInside" Text="Workflow factors" HorizontalAlignment="Center" Margin="0,10,0,0"></TextBlock>
+                <ListBox x:Name="lbInside">
+                    <ListBoxItem x:Name="lbi1" MouseDoubleClick="lbi_MouseDoubleClick"/>
+                </ListBox>
+                <TextBlock x:Name="tbInfo" Text="Double-click to select in text" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Navy"></TextBlock>
+                <Button x:Name="btnValidate" Background="#FFECF9FF" Width="100" Content="Validate" Style="{StaticResource RoundedButtonStyle}" Height="24" Margin="0,5,0,0" Click="btnValidate_Click"></Button>
+                <RichTextBox x:Name="rtbLog" Margin="0,5,0,0" BorderBrush="{x:Null}" VerticalScrollBarVisibility="Auto"></RichTextBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1">
+                <Button x:Name="btnSaveClose" Background="#FFF3FEFA" Width="120" Content="Save 'n Close" Style="{StaticResource RoundedButtonStyle}" Height="24" Margin="0,5,0,0" Click="btnSaveClose_Click"></Button>
+                <Button x:Name="btnSaveAsClose" Background="#FFF2FFD6" Width="120" Content="Save As 'n Close" Style="{StaticResource RoundedButtonStyle}" Height="24" Margin="0,5,0,0" Click="btnSaveAsClose_Click"></Button>
+                <Button x:Name="btnJustClose" Background="#FFFFFFEC" Width="120" Content="Just Close" Style="{StaticResource RoundedButtonStyle}" Height="24" Margin="0,5,0,0" Click="btnJustClose_Click"></Button>
+            </StackPanel>
+        </Grid>
+        <GridSplitter Width="3" Grid.Column="1" HorizontalAlignment="Left" Background="#FFEEFBF8">
+
+        </GridSplitter>
+    </Grid>
+</UserControl>
