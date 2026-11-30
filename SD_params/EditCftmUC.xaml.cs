@@ -188,7 +188,7 @@ namespace scripthea.SD_params
         {
             rtbCftm.Document.Blocks.Clear(); filepath = Path.Combine(opts.engine.ComfyTemplateFolder, filename);
             var ls = Utils.readList(filepath, false); 
-            if (!(ParentWindow() is null)) ParentWindow().Title = "  ComfyUI Workflow Template: " + filename;
+            if (!(ParentWindow() is null)) ParentWindow().Title = "  ComfyUI Scripthea Template: " + filename;
             return Validate(ls);
         }
         private void btnValidate_Click(object sender, RoutedEventArgs e)

@@ -123,7 +123,7 @@ namespace scripthea.SD_params
             if (File.Exists(Path.Combine(opts.engine.ComfyTemplateFolder, teml))) 
             { 
                 ActiveTemplate = teml; LoadTemplate(ActiveTemplate);
-                if (sdSettingsUC.AutoSynch) OnActSettingChange(sdSetting.ActiveSetting);
+                if (sdSettingsUC.AutoSynch || opts.engine.InitStage == Options.InitStageSet.loading) OnActSettingChange(sdSetting.ActiveSetting);
             }
             else Utils.log(rtbLog, "Error: problem with template-> " + teml);   
             isEnabled = pile.Count > 0; 
@@ -148,7 +148,11 @@ namespace scripthea.SD_params
                 if (value is null) { cbTemplates.SelectedIndex = -1; return; }
                 if (value == "") { cbTemplates.SelectedIndex = -1; return; }
                 foreach (string ss in cbTemplates.Items)
-                    if (value.Equals(ss, StringComparison.InvariantCultureIgnoreCase)) { cbTemplates.SelectedItem = ss; break; }// string type item
+                    if (value.Equals(ss, StringComparison.InvariantCultureIgnoreCase)) 
+                    { 
+                        cbTemplates.SelectedItem = ss;  // string type item
+                        break; 
+                    }
             }
         }
         public bool IsTemplateOpen { get => pile.Count > 0; }
@@ -287,7 +291,8 @@ namespace scripthea.SD_params
                 }
                 else ep.Add(pl.Key);
             }
-            sdSetting.CheckDifference(OnGetVisualsParams());
+            SDsetting sdsW = OnGetVisualsParams();
+            sdSetting.CheckDifference(sdsW);
             ClearLog();
             if (ep.Count > 0)
             {

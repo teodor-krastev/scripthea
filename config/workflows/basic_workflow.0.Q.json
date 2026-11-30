@@ -4,7 +4,7 @@
       "seed": 0,
       "steps": 22,
       "cfg": 6.63,
-      "sampler_name": "euler_ancestral",
+      "sampler_name": "euler",
       "scheduler": "normal",
       "denoise": 1,
       "model": [
@@ -31,7 +31,7 @@
   },
   "4": {
     "inputs": {
-      "ckpt_name": "dreamshaper_5BakedVae.safetensors"
+      "ckpt_name": "v1-5-pruned.safetensors"
     },
     "class_type": "CheckpointLoaderSimple",
     "_meta": {
@@ -51,7 +51,7 @@
   },
   "6": {
     "inputs": {
-      "text": "Cobalt blue is my most favourite hue It is the kind of blue that is neither light nor dark, yet at the sweet spot in the middle ; David Hockney ; modern art",
+      "text": "a dark skin girl age 5 9 in a white blank tshirt mockup,no words on tshirt with backpack, back to school decor, with cute braids , back to school vibes, back to school mockup",
       "clip": [
         "4",
         1
@@ -64,7 +64,7 @@
   },
   "7": {
     "inputs": {
-      "text": "",
+      "text": "no text",
       "clip": [
         "4",
         1

@@ -1,15 +1,15 @@
 {
-  "78eda305-6b3a-4463-ae88-912a3fc08d9c": {
+  "4f8cb80d-f8c2-4b63-8a77-6a2d6b8c0f08": {
     "prompt": [
-      0,
-      "78eda305-6b3a-4463-ae88-912a3fc08d9c",
+      4,
+      "4f8cb80d-f8c2-4b63-8a77-6a2d6b8c0f08",
       {
         "3": {
           "inputs": {
-            "seed": 875442363423222,
+            "seed": 846324736562895,
             "steps": 22,
             "cfg": 6.63,
-            "sampler_name": "euler_ancestral",
+            "sampler_name": "euler",
             "scheduler": "normal",
             "denoise": 1.0,
             "model": [
@@ -36,7 +36,7 @@
         },
         "4": {
           "inputs": {
-            "ckpt_name": "dreamshaper_5BakedVae.safetensors"
+            "ckpt_name": "v1-5-pruned.safetensors"
           },
           "class_type": "CheckpointLoaderSimple",
           "_meta": {
@@ -56,7 +56,7 @@
         },
         "6": {
           "inputs": {
-            "text": "Cobalt blue is my most favourite hue It is the kind of blue that is neither light nor dark, yet at the sweet spot in the middle ; David Hockney ; modern art",
+            "text": "a dark skin girl age 5 9 in a white blank tshirt mockup,no words on tshirt with backpack, back to school decor, with cute braids , back to school vibes, back to school mockup",
             "clip": [
               "4",
               1
@@ -69,7 +69,7 @@
         },
         "7": {
           "inputs": {
-            "text": "",
+            "text": "no text",
             "clip": [
               "4",
               1
@@ -111,8 +111,8 @@
         }
       },
       {
-        "client_id": "4847abd6-0529-4231-9300-cc280b251ca2",
-        "create_time": 1794915138621
+        "client_id": "9d403f1b-4ea8-49a0-9232-17fdceecc87c",
+        "create_time": 1795871276360
       },
       [
         "9"
@@ -130,7 +130,7 @@
               "width": 1056,
               "height": 856
             },
-            "id": "b4db5322-28e3-4872-a056-794a905906ac"
+            "id": "c835b56d-5d20-4b12-86af-077a3dc302ab"
           }
         ]
       }
@@ -142,23 +142,27 @@
         [
           "execution_start",
           {
-            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
-            "timestamp": 1794915138622
+            "prompt_id": "4f8cb80d-f8c2-4b63-8a77-6a2d6b8c0f08",
+            "timestamp": 1795871276361
           }
         ],
         [
           "execution_cached",
           {
-            "nodes": [],
-            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
-            "timestamp": 1794915138623
+            "nodes": [
+              "4",
+              "5",
+              "7"
+            ],
+            "prompt_id": "4f8cb80d-f8c2-4b63-8a77-6a2d6b8c0f08",
+            "timestamp": 1795871276362
           }
         ],
         [
           "execution_success",
           {
-            "prompt_id": "78eda305-6b3a-4463-ae88-912a3fc08d9c",
-            "timestamp": 1794915148053
+            "prompt_id": "4f8cb80d-f8c2-4b63-8a77-6a2d6b8c0f08",
+            "timestamp": 1795871281432
           }
         ]
       ]

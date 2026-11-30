@@ -18,7 +18,7 @@
         </ScrollViewer>
         <Grid Grid.Column="1">
             <StackPanel>
-                <GroupBox x:Name="grpTemplate" Header="SD-ComfyUI Workflow Templates" Margin="3" Width="300" FontFamily="Segoe UI Semibold">
+                <GroupBox x:Name="grpTemplate" Header="ComfyUI Scripthea Templates" Margin="3" Width="300" FontFamily="Segoe UI Semibold">
                     <StackPanel Orientation="Horizontal" >
                         <Button x:Name="btnLoadTmpl" Width="27" Background="#FFFFFFFF" Margin="2,3" BorderThickness="0.9" Style="{StaticResource RoundedSmallButtonStyle}" Click="btnLoadTmpl_Click">
                             <Image Source="/Scripthea;component/Properties/set_arrow.png" ToolTip="Load selected template" Margin="2" ></Image>

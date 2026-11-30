@@ -74,7 +74,10 @@ namespace scripthea.SD_params
             }            
             if (opts.engine.engineType == EngineType.unknown) { /*opts.Log("Warning: locate image generator!");*/ return; }
             if (IsEnabled)
+            {
+                engines[opts.engine.engineType].sdSettingsUC.Locked = false;
                 engines[opts.engine.engineType].Init(ref _opts, ref _iAPI);  // current engine type
+            }                
             engines[opts.engine.engineType].DebugJsonEvent += OnDebugJson;
             tcSDparams.SelectedIndex = (int)opts.engine.engineType;
             engines[opts.engine.engineType].sdSettingsUC.Locked = false;
